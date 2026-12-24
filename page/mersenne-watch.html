@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MERSENNE WATCH — Computational Number Theory &amp; GIMPS Observatory</title>
+  <style>
+/* MERSENNE WATCH — Self-contained styles (Dark default, Light toggle, 380px responsive, reduced-motion aware) */
+:root {
+  --bg: #0a0e17;
+  --bg-elev: #111827;
+  --bg-card: #141c2c;
+  --bg-input: #0d1320;
+  --bg-hover: #1b263b;
+  --border: #233049;
+  --border-strong: #334668;
+  --text: #e6edf7;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.12);
+  --green: #34d399;
+  --green-bg: rgba(52, 211, 153, 0.13);
+  --amber: #fbbf24;
+  --amber-bg: rgba(251, 191, 36, 0.14);
+  --red: #fb7185;
+  --red-bg: rgba(251, 113, 133, 0.14);
+  --violet: #a78bfa;
+  --violet-bg: rgba(167, 139, 250, 0.14);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+[data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg-elev: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #f8fafc;
+  --bg-hover: #eef2f8;
+  --border: #d8e0ec;
+  --border-strong: #b8c6db;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --accent: #0284c7;
+  --accent-bg: rgba(2, 132, 199, 0.10);
+  --green: #059669;
+  --green-bg: rgba(5, 150, 105, 0.11);
+  --amber: #b45309;
+  --amber-bg: rgba(217, 119, 6, 0.12);
+  --red: #e11d48;
+  --red-bg: rgba(225, 29, 72, 0.10);
+  --violet: #7c3aed;
+  --violet-bg: rgba(124, 58, 237, 0.10);
+  --shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  font-size: 15px;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px; z-index: 9999;
+  background: var(--accent); color: #05111d; padding: 8px 14px;
+  border-radius: 6px; font-weight: 700;
+}
+.skip-link:focus { left: 12px; }
+
+/* Header & Navigation */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1320px; margin: 0 auto; padding: 10px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  background: linear-gradient(135deg, #0284c7, #38bdf8 55%, #34d399);
+  color: #05111d; font-weight: 900; font-family: var(--mono); font-size: 14px;
+  display: flex; align-items: center; justify-content: center; letter-spacing: -0.5px;
+}
+.brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.04em; line-height: 1.15; }
+.brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+
+.header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-muted); font-size: 11.5px; white-space: nowrap;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.dot.offline { background: var(--amber); }
+
+.icon-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600;
+}
+.icon-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+.top-nav {
+  border-top: 1px solid var(--border);
+  max-width: 1320px; margin: 0 auto; padding: 6px 16px;
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin;
+}
+.top-nav a {
+  padding: 5px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+  color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+}
+.top-nav a:hover, .top-nav a.active { background: var(--accent-bg); color: var(--accent); text-decoration: none; }
+
+/* Main layout */
+.container { max-width: 1320px; margin: 0 auto; padding: 18px 16px 64px; }
+.section {
+  margin-top: 26px; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+}
+.section-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: color-mix(in srgb, var(--bg-elev) 60%, var(--bg-card));
+}
+.section-head h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.sec-num {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 5px; background: var(--accent-bg); color: var(--accent);
+}
+.section-body { padding: 16px 18px; }
+.section-body.collapsed { display: none; }
+
+/* Provenance badges — visually distinct: Sourced vs Computed vs Cached vs Estimate */
+.prov {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  vertical-align: middle; line-height: 1.5; white-space: nowrap;
+}
+.prov-src { background: var(--accent-bg); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.prov-src:hover { text-decoration: none; filter: brightness(1.15); }
+.prov-local { background: var(--green-bg); color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); }
+.prov-cached { background: var(--amber-bg); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); }
+.prov-est { background: var(--violet-bg); color: var(--violet); border: 1px solid color-mix(in srgb, var(--violet) 35%, transparent); }
+
+/* Status badges (exact terminology) */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+  text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+}
+.b-prime { background: var(--green-bg); color: var(--green); }
+.b-prp { background: var(--accent-bg); color: var(--accent); }
+.b-comp { background: var(--red-bg); color: var(--red); }
+.b-nf { background: var(--amber-bg); color: var(--amber); }
+.b-info { background: var(--violet-bg); color: var(--violet); }
+.b-muted { background: var(--bg-hover); color: var(--text-muted); }
+
+/* Hero KPI grid */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.kpi-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+}
+.kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+.kpi-val { font-size: 24px; font-weight: 800; font-family: var(--mono); letter-spacing: -0.02em; line-height: 1.15; }
+.kpi-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
+.eff-bar-wrap { height: 8px; border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border); overflow: hidden; margin-top: 2px; }
+.eff-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); width: 41.02%; }
+
+.legend-bar {
+  margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--bg-elev); border: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-muted);
+}
+
+/* Controls, buttons, inputs */
+.controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-elev); color: var(--text); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-primary { background: var(--accent); color: #05111d; border-color: var(--accent); }
+.btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+.btn-sm { padding: 4px 9px; font-size: 12px; }
+.btn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+input[type="text"], input[type="number"], select {
+  background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 11px; font-size: 13.5px; font-family: inherit;
+  min-width: 0; max-width: 100%;
+}
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+/* Feed */
+.feed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.feed-card {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 13px 14px; display: flex; flex-direction: column; gap: 7px;
+}
+.feed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); }
+.feed-title { font-weight: 700; font-size: 14.5px; line-height: 1.35; margin: 0; }
+.feed-summary { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+.feed-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+.cors-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+/* Tables */
+.table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th {
+  background: var(--bg-elev); color: var(--text-muted); font-size: 11.5px;
+  text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; user-select: none;
+}
+th:hover { color: var(--text); }
+tbody tr { cursor: pointer; transition: background 0.12s; }
+tbody tr:hover { background: var(--bg-hover); }
+tbody tr.selected-row { background: var(--accent-bg); }
+
+/* Inspector */
+.inspector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.info-box {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px 14px; min-width: 0;
+}
+.info-box h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.big-stat { font-size: 20px; font-weight: 800; font-family: var(--mono); word-break: break-all; }
+.callout {
+  padding: 12px 14px; border-radius: var(--radius-sm); border-left: 4px solid var(--accent);
+  background: var(--accent-bg); font-size: 13.5px; margin: 12px 0;
+}
+.callout.warn { border-left-color: var(--amber); background: var(--amber-bg); }
+.callout.danger { border-left-color: var(--red); background: var(--red-bg); }
+.callout.ok { border-left-color: var(--green); background: var(--green-bg); }
+
+/* Algorithm Lab */
+.tablist { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.tab-btn {
+  padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-elev); color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.tab-btn[aria-selected="true"] { background: var(--accent); color: #05111d; border-color: var(--accent); }
+.lab-panel { display: none; }
+.lab-panel.active { display: block; }
+.lab-two-col { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 14px; }
+.formula-box {
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 11px 14px; font-family: var(--mono); font-size: 13.5px; overflow-x: auto; margin: 8px 0;
+}
+.log-box {
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; font-family: var(--mono); font-size: 12px; max-height: 250px; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-word; line-height: 1.5;
+}
+.chart-box {
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px; margin-top: 10px;
+}
+.chart-box svg { width: 100%; height: auto; display: block; }
+.fail-panel {
+  margin-top: 12px; padding: 11px 13px; border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--red) 40%, var(--border));
+  background: color-mix(in srgb, var(--red-bg) 55%, var(--bg-elev)); font-size: 13px;
+}
+.fail-panel strong { color: var(--red); }
+
+/* Calculator */
+.calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+.calc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+/* Timeline */
+.timeline-track {
+  display: flex; gap: 12px; overflow-x: auto; padding: 6px 2px 14px; scrollbar-width: thin;
+}
+.tl-card {
+  flex: 0 0 260px; background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 13px; display: flex; flex-direction: column; gap: 6px;
+}
+.tl-card.refuted { border-color: color-mix(in srgb, var(--red) 55%, var(--border)); }
+.tl-year { font-family: var(--mono); font-weight: 800; font-size: 15px; color: var(--accent); }
+
+/* Inline glossary term button & popover */
+.term-def {
+  background: none; border: none; padding: 0; font: inherit; color: inherit;
+  border-bottom: 1px dotted var(--accent); cursor: help;
+}
+.term-def:hover { color: var(--accent); }
+.term-popover {
+  position: fixed; z-index: 999; max-width: 340px; width: calc(100vw - 24px);
+  background: var(--bg-elev); border: 1px solid var(--accent); border-radius: var(--radius-sm);
+  padding: 12px 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); font-size: 13px; display: none;
+}
+.term-popover.open { display: block; }
+.glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.deriv-card {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 13px 15px; margin-bottom: 10px;
+}
+.deriv-card summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+
+/* Quiz */
+.quiz-q { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+.quiz-opts { display: grid; gap: 8px; margin-top: 12px; }
+.quiz-opt {
+  text-align: left; padding: 10px 13px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text); cursor: pointer; font-size: 13.5px;
+}
+.quiz-opt:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--green-bg); border-color: var(--green); }
+.quiz-opt.wrong { background: var(--red-bg); border-color: var(--red); }
+
+.site-footer {
+  max-width: 1320px; margin: 24px auto 0; padding: 18px 16px 36px;
+  border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+}
+
+/* Responsive breakpoints down to 380px with zero horizontal overflow */
+@media (max-width: 1024px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-two-col, .calc-grid { grid-template-columns: 1fr; }
+  .inspector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .kpi-grid, .feed-grid, .inspector-grid, .glossary-grid, .calc-metrics { grid-template-columns: 1fr; }
+  .header-inner { padding: 8px 12px; }
+  .container { padding: 12px 10px 48px; }
+  .section-head, .section-body { padding: 12px; }
+  .brand-sub { max-width: 170px; }
+  .kpi-val { font-size: 20px; }
+  .tl-card { flex: 0 0 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M<sub>p</sub></div>
+        <div>
+          <div class="brand-title">MERSENNE WATCH</div>
+          <div class="brand-sub">2<sup>p</sup> &minus; 1 Primality &amp; GIMPS Observatory</div>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="status-pill" id="data-as-of" aria-live="polite">Data as of: loading&hellip;</span>
+        <span class="status-pill" id="net-status"><span class="dot" id="net-dot"></span><span id="net-label">Checking network</span></span>
+        <span class="status-pill" id="motion-pill" hidden>Reduced motion</span>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+          <span id="theme-icon" aria-hidden="true">&#9728;</span>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="top-nav" aria-label="Primary dashboard sections">
+      <a href="#sec-feed">1. Live Feed</a>
+      <a href="#sec-pipeline">2. Pipeline</a>
+      <a href="#sec-inspector">3. Inspector</a>
+      <a href="#sec-lab">4. Algorithm Lab</a>
+      <a href="#sec-calc">5. Cost Calculator</a>
+      <a href="#sec-history">6. Timeline</a>
+      <a href="#sec-glossary">7. Glossary &amp; Proofs</a>
+      <a href="#sec-quiz">8. Quiz</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Hero KPI Strip -->
+    <section aria-label="Key Mersenne Prime Metrics">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Known Mersenne Primes</div>
+          <div class="kpi-val">52</div>
+          <div class="kpi-sub">
+            Largest: <button class="btn btn-sm" type="button" data-inspect="136279841" style="padding:1px 6px;">M<sub>136,279,841</sub></button>
+            (41,024,320 digits) &mdash; Luke Durant, 12 Oct 2024 (NVIDIA GPU).
+            <a class="prov prov-src" href="https://www.mersenne.org/primes/?press=M136279841" target="_blank" rel="noopener">&#8599; mersenne.org</a>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">EFF Cooperative Computing Awards</div>
+          <div class="kpi-val" style="color:var(--amber);">$150k / $250k</div>
+          <div class="kpi-sub">
+            <strong>UNCLAIMED:</strong> $150,000 for 100M-digit prime; $250,000 for 1B-digit prime. Current record is <strong>41.0%</strong> of the 100M target.
+            <div class="eff-bar-wrap" role="progressbar" aria-valuenow="41" aria-valuemin="0" aria-valuemax="100" aria-label="Progress toward 100 million digit EFF prize">
+              <div class="eff-bar"></div>
+            </div>
+            <a class="prov prov-src" href="https://www.eff.org/awards/coop" target="_blank" rel="noopener">&#8599; eff.org</a>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">GIMPS Verification Frontier</div>
+          <div class="kpi-val" style="font-size:20px;">p &lt; 84,339,187</div>
+          <div class="kpi-sub">
+            All exponents below <strong>84,339,187</strong> verified; all below <strong>143,192,669</strong> tested once.
+            <button class="btn btn-sm" type="button" data-inspect="82589933" style="padding:1px 6px;">M<sub>82,589,933</sub></button> confirmed 51st (4 Sep 2026).
+            <a class="prov prov-src" href="https://www.mersenne.org/report_milestones/" target="_blank" rel="noopener">&#8599; mersenne.org</a>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Network &amp; Factor Frontier</div>
+          <div class="kpi-val" style="font-size:20px;">17.65 PFLOP/s</div>
+          <div class="kpi-sub">
+            17,653,146 GFLOP/s across 3,258,265 CPUs &amp; GPUs; ~1.1M+ known Mersenne factors catalogued.
+            <a class="prov prov-src" href="https://www.mersenne.org/" target="_blank" rel="noopener">&#8599; mersenne.org</a>
+            <a class="prov prov-src" href="https://www.mersenne.ca/" target="_blank" rel="noopener">&#8599; mersenne.ca</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-bar" aria-label="Provenance and mathematical precision legend">
+        <span><strong>Provenance key:</strong></span>
+        <span class="prov prov-src">&#8599; primary source link</span>
+        <span class="prov prov-local">&#9881; computed locally</span>
+        <span class="prov prov-cached">&#9719; cached snapshot (22 Dec 2026)</span>
+        <span class="prov prov-est">&#8776; model estimate</span>
+        <span style="margin-left:auto;">GIMPS searches <button class="term-def" type="button" data-term="mersenne-number">Mersenne numbers</button> specifically &mdash; not all primes &mdash; because 2<sup>p</sup>&minus;1 admits a fast exact primality test.</span>
+      </div>
+    </section>
+
+    <!-- SECTION 1: LIVE NEWS & SIGNAL FEED -->
+    <section class="section" id="sec-feed" aria-labelledby="h-feed">
+      <div class="section-head">
+        <h2 id="h-feed"><span class="sec-num">01</span> Live News &amp; Signal Feed</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="prov prov-cached" id="feed-mode-badge">&#9719; Cached snapshot (22 Dec 2026)</span>
+          <button class="btn btn-sm" id="feed-refresh-btn" type="button">Refresh Feeds</button>
+          <button class="btn btn-sm" type="button" data-collapse="body-feed" aria-expanded="true" aria-controls="body-feed">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-feed">
+        <div class="cors-strip" id="cors-strip" aria-label="Per-source fetch status"></div>
+        <div class="controls-row" role="group" aria-label="Filter feed by tag">
+          <button class="btn btn-sm active" type="button" data-feed-tag="ALL">All</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="DISCOVERY">Discovery</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="RECORD">Record</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="FACTOR FOUND">Factor Found</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="SOFTWARE RELEASE">Software Release</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="PAPER">Paper</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="RUMOR">Rumor</button>
+        </div>
+        <div class="feed-grid" id="feed-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CANDIDATE PIPELINE -->
+    <section class="section" id="sec-pipeline" aria-labelledby="h-pipeline">
+      <div class="section-head">
+        <h2 id="h-pipeline"><span class="sec-num">02</span> Candidate Pipeline</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a class="prov prov-src" href="https://www.mersenne.org/various/math.php" target="_blank" rel="noopener">&#8599; mersenne.org/math.php</a>
+          <a class="prov prov-src" href="https://www.mersenne.org/various/works.php" target="_blank" rel="noopener">&#8599; mersenne.org/works.php</a>
+          <span class="prov prov-cached">&#9719; PrimeNet snapshot 22 Dec 2026</span>
+          <button class="btn btn-sm" type="button" data-collapse="body-pipeline" aria-expanded="true" aria-controls="body-pipeline">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-pipeline">
+        <p style="margin-top:0;font-size:13.5px;color:var(--text-muted);">
+          Real exponents pass through four ordered stages:
+          <strong>1. <button class="term-def" type="button" data-term="trial-factoring">Trial Factoring</button></strong> &rarr;
+          <strong>2. <button class="term-def" type="button" data-term="pollard-p1">Pollard P&minus;1</button></strong> &rarr;
+          <strong>3. <button class="term-def" type="button" data-term="prp">PRP</button> / <button class="term-def" type="button" data-term="lucas-lehmer">LL</button> First-Time Test</strong> &rarr;
+          <strong>4. <button class="term-def" type="button" data-term="prp-proof">Certification</button> / Double-Check</strong>.
+          Click any row to open it in the Candidate Inspector.
+        </p>
+        <div class="controls-row">
+          <button class="btn btn-sm active" type="button" data-stage="ALL">All Stages</button>
+          <button class="btn btn-sm" type="button" data-stage="TF">Trial Factoring</button>
+          <button class="btn btn-sm" type="button" data-stage="PM1">P&minus;1</button>
+          <button class="btn btn-sm" type="button" data-stage="PRP">PRP / LL First-Time</button>
+          <button class="btn btn-sm" type="button" data-stage="CERT">Certification / Double-Check</button>
+          <input type="text" id="pipeline-search" placeholder="Filter by exponent or result..." aria-label="Filter pipeline table" style="margin-left:auto;min-width:190px;">
+        </div>
+        <div class="table-wrap">
+          <table id="pipeline-table">
+            <thead>
+              <tr>
+                <th data-sort="p" tabindex="0" aria-sort="none">Exponent p</th>
+                <th data-sort="digits" tabindex="0" aria-sort="none">Digits <span class="prov prov-local">&#9881;</span></th>
+                <th data-sort="stage" tabindex="0" aria-sort="none">Stage</th>
+                <th data-sort="bounds" tabindex="0" aria-sort="none">Bit Level / B1&ndash;B2</th>
+                <th data-sort="date" tabindex="0" aria-sort="none">Logged (UTC)</th>
+                <th data-sort="hw" tabindex="0" aria-sort="none">Hardware / Source</th>
+                <th data-sort="cost" tabindex="0" aria-sort="none">GHz-days / ETA</th>
+                <th data-sort="status" tabindex="0" aria-sort="none">Status</th>
+              </tr>
+            </thead>
+            <tbody id="pipeline-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CANDIDATE INSPECTOR -->
+    <section class="section" id="sec-inspector" aria-labelledby="h-inspector">
+      <div class="section-head">
+        <h2 id="h-inspector"><span class="sec-num">03</span> Candidate Inspector</h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-inspector" aria-expanded="true" aria-controls="body-inspector">Collapse</button>
+      </div>
+      <div class="section-body" id="body-inspector">
+        <form id="inspector-form" class="controls-row" onsubmit="return false;">
+          <label for="inspector-input">Inspect exponent p:</label>
+          <input type="number" id="inspector-input" min="2" max="10000000000" step="1" value="11" style="width:155px;" aria-label="Exponent p">
+          <button class="btn btn-primary" id="inspector-go" type="submit">Inspect M<sub>p</sub></button>
+          <span style="font-size:12px;color:var(--text-muted);">Presets:</span>
+          <button class="btn btn-sm" type="button" data-inspect="7">p=7 (prime)</button>
+          <button class="btn btn-sm" type="button" data-inspect="11">p=11 (composite)</button>
+          <button class="btn btn-sm" type="button" data-inspect="15">p=15 (comp. exp)</button>
+          <button class="btn btn-sm" type="button" data-inspect="23">p=23</button>
+          <button class="btn btn-sm" type="button" data-inspect="127">p=127</button>
+          <button class="btn btn-sm" type="button" data-inspect="82589933">M<sub>82,589,933</sub></button>
+          <button class="btn btn-sm" type="button" data-inspect="136279841">M<sub>136,279,841</sub></button>
+        </form>
+        <div id="inspector-output" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ALGORITHM LAB -->
+    <section class="section" id="sec-lab" aria-labelledby="h-lab">
+      <div class="section-head">
+        <h2 id="h-lab"><span class="sec-num">04</span> Algorithm Lab <span class="prov prov-local">&#9881; Web Worker + BigInt Montgomery</span></h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-lab" aria-expanded="true" aria-controls="body-lab">Collapse</button>
+      </div>
+      <div class="section-body" id="body-lab">
+        <div class="tablist" role="tablist" aria-label="Mersenne primality algorithms">
+          <button class="tab-btn" role="tab" id="tab-tf" aria-selected="true" aria-controls="panel-tf" data-lab="tf" type="button">(a) Trial Factoring</button>
+          <button class="tab-btn" role="tab" id="tab-pm1" aria-selected="false" aria-controls="panel-pm1" data-lab="pm1" type="button">(b) Pollard P&minus;1</button>
+          <button class="tab-btn" role="tab" id="tab-ll" aria-selected="false" aria-controls="panel-ll" data-lab="ll" type="button">(c) Lucas&ndash;Lehmer</button>
+          <button class="tab-btn" role="tab" id="tab-prp" aria-selected="false" aria-controls="panel-prp" data-lab="prp" type="button">(d) PRP Test</button>
+          <button class="tab-btn" role="tab" id="tab-mul" aria-selected="false" aria-controls="panel-mul" data-lab="mul" type="button">(e) Multiplication &amp; IBDWT</button>
+          <button class="tab-btn" role="tab" id="tab-gerbicz" aria-selected="false" aria-controls="panel-gerbicz" data-lab="gerbicz" type="button">(f) Gerbicz Error Check</button>
+          <button class="tab-btn" role="tab" id="tab-cert" aria-selected="false" aria-controls="panel-cert" data-lab="cert" type="button">(g) Certification</button>
+        </div>
+
+        <!-- (a) Trial Factoring -->
+        <div class="lab-panel active" id="panel-tf" role="tabpanel" aria-labelledby="tab-tf">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Trial Factoring (TF)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Before spending days on a full primality test, GIMPS tests whether M<sub>p</sub> = 2<sup>p</sup> &minus; 1 has any small prime factor q. Because any factor of M<sub>p</sub> (for prime p) must have the form <code>q = 2kp + 1</code> and satisfy <code>q &equiv; &plusmn;1 (mod 8)</code>, the search space shrinks by a factor of ~4p.
+              </p>
+              <div class="formula-box">q = 2kp + 1, &nbsp; q &equiv; 1 or 7 (mod 8), &nbsp; test: 2<sup>p</sup> &equiv; 1 (mod q) via <button class="term-def" type="button" data-term="montgomery">Montgomery reduction</button></div>
+              <div class="controls-row">
+                <label for="tf-p">p:</label>
+                <input type="number" id="tf-p" value="11" min="3" max="100000000" style="width:110px;">
+                <label for="tf-bits">Bit limit (2<sup>b</sup>):</label>
+                <input type="range" id="tf-bits" min="6" max="24" value="16">
+                <span class="num" id="tf-bits-val">16 bits (q &lt; 65,536)</span>
+                <button class="btn btn-primary btn-sm" id="tf-run" type="button">Run TF</button>
+              </div>
+              <div id="tf-status" class="callout" style="margin-top:6px;">Ready. Try p = 11 (finds q = 23 at k = 1), p = 23 (finds q = 47 at k = 1), or p = 29 (finds q = 233 at k = 4).</div>
+              <div class="log-box" id="tf-log" aria-label="Trial factoring execution log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">8-Residue-Class Prefilter &amp; True Cost Curve <span class="prov prov-local">&#9881; computed locally</span></h4>
+              <p style="font-size:12.5px;color:var(--text-muted);">
+                Each additional bit doubles the candidate count (O(2<sup>b</sup> / p)). GIMPS stops TF once the expected cost per eliminated candidate exceeds the cost of a PRP test (typically ~2<sup>74</sup>&ndash;2<sup>80</sup> for current frontier exponents).
+              </p>
+              <div class="chart-box" id="tf-chart" aria-label="Trial factoring exponential cost curve"></div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Trial factoring can <em>only</em> prove compositeness. Reaching bit level 2<sup>76</sup> with <strong>"no factor found"</strong> proves <em>nothing</em> about primality &mdash; M<sub>p</sub> could still be the product of two 80-bit or million-digit factors.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (b) Pollard P-1 -->
+        <div class="lab-panel" id="panel-pm1" role="tabpanel" aria-labelledby="tab-pm1">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Pollard P&minus;1 Factoring</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Finds a factor q of M<sub>p</sub> even when q is huge (e.g., 100+ bits!), provided <code>q &minus; 1</code> is <button class="term-def" type="button" data-term="smooth-number">B1-smooth</button> (all prime factors of q&minus;1 are &le; B1, with at most one large prime factor in (B1, B2] for Stage 2). Since q&minus;1 = 2kp, the factor 2p is already known for free!
+              </p>
+              <div class="formula-box">Stage 1: E = 2p &middot; &prod; r<sup>&lfloor;log<sub>r</sub> B1&rfloor;</sup>, &nbsp; g = gcd(3<sup>E</sup> &minus; 1 mod M<sub>p</sub>, M<sub>p</sub>) &nbsp;|&nbsp; Stage 2: primes s &in; (B1, B2]</div>
+              <div class="controls-row">
+                <label for="pm1-p">p:</label>
+                <input type="number" id="pm1-p" value="67" min="5" max="127" style="width:90px;">
+                <button class="btn btn-sm" type="button" data-pm1-preset="23">p=23</button>
+                <button class="btn btn-sm" type="button" data-pm1-preset="37">p=37</button>
+                <button class="btn btn-sm" type="button" data-pm1-preset="67">p=67 (Cole)</button>
+                <button class="btn btn-primary btn-sm" id="pm1-run" type="button">Run P&minus;1</button>
+              </div>
+              <div class="controls-row">
+                <label for="pm1-b1">B1:</label>
+                <input type="range" id="pm1-b1" min="10" max="2000" step="10" value="100">
+                <span class="num" id="pm1-b1-val">100</span>
+                <label for="pm1-b2">B2:</label>
+                <input type="range" id="pm1-b2" min="100" max="10000" step="100" value="3000">
+                <span class="num" id="pm1-b2-val">3,000</span>
+              </div>
+              <div id="pm1-status" class="callout">Adjust B1/B2 and run P&minus;1. Example: for M<sub>67</sub> = 193,707,721 &times; 761,838,257,287, notice 193,707,721 &minus; 1 = 2<sup>3</sup> &middot; 3<sup>3</sup> &middot; 5 &middot; 67 &middot; 2,677 (caught in Stage 2 whenever B1 &ge; 67 and B2 &ge; 2,677!).</div>
+              <div class="log-box" id="pm1-log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Smoothness Probability &amp; GIMPS Tradeoff <span class="prov prov-est">&#8776; Dickman &rho;(u) model</span></h4>
+              <div class="info-box" id="pm1-prob-box"></div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> If every prime factor q of M<sub>p</sub> has at least two prime factors of q&minus;1 larger than B1 (or one larger than B2), P&minus;1 returns gcd = 1 (<strong>"no factor found"</strong>). It can also fail trivially if gcd = M<sub>p</sub> (both factors smooth simultaneously). Like TF, P&minus;1 never proves primality.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (c) Lucas-Lehmer -->
+        <div class="lab-panel" id="panel-ll" role="tabpanel" aria-labelledby="tab-ll">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Lucas&ndash;Lehmer Test (Deterministic / Exact)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> For an odd prime p, the Lucas&ndash;Lehmer (LL) test is a <strong>deterministic, exact</strong> primality test for M<sub>p</sub> = 2<sup>p</sup> &minus; 1. It performs only p&minus;2 modular squarings.
+              </p>
+              <div class="formula-box">s<sub>0</sub> = 4, &nbsp; s<sub>k+1</sub> = (s<sub>k</sub><sup>2</sup> &minus; 2) mod M<sub>p</sub>; &nbsp; M<sub>p</sub> is <strong>proven prime</strong> &hArr; s<sub>p&minus;2</sub> &equiv; 0 (mod M<sub>p</sub>)</div>
+              <div class="controls-row">
+                <label for="ll-p">Odd prime p:</label>
+                <input type="number" id="ll-p" value="7" min="3" max="521" style="width:90px;">
+                <button class="btn btn-sm" type="button" data-ll-preset="5">5</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="7">7 (prime)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="11">11 (comp.)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="13">13</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="23">23 (comp.)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="29">29 (comp.)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="31">31</button>
+              </div>
+              <div class="controls-row">
+                <button class="btn btn-primary btn-sm" id="ll-step" type="button">Step (+1)</button>
+                <button class="btn btn-sm" id="ll-play" type="button">Play</button>
+                <button class="btn btn-sm" id="ll-ff" type="button">Fast-Forward</button>
+                <button class="btn btn-sm" id="ll-reset" type="button">Reset</button>
+                <span class="num" id="ll-counter" style="margin-left:auto;font-size:13px;">k = 0 / 5</span>
+              </div>
+              <div id="ll-status" class="callout"></div>
+              <div class="chart-box" id="ll-chart" aria-label="Lucas-Lehmer residue trajectory"></div>
+              <div class="log-box" id="ll-log" style="margin-top:8px;"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Proof Sketch: Why LL Is Exact</h4>
+              <div class="info-box" style="font-size:13px;line-height:1.55;">
+                <p style="margin-top:0;">Work in the quadratic ring <strong>&#8484;[&radic;3]</strong> with &omega; = 2 + &radic;3 and &omega;&#772; = 2 &minus; &radic;3 (so &omega;&omega;&#772; = 1 and &omega; + &omega;&#772; = 4). Define the Lucas sequence V<sub>n</sub> = &omega;<sup>n</sup> + &omega;&#772;<sup>n</sup>. By induction:</p>
+                <div class="formula-box" style="font-size:12.5px;">s<sub>k</sub> = V<sub>2<sup>k</sup></sub> = &omega;<sup>2<sup>k</sup></sup> + &omega;&#772;<sup>2<sup>k</sup></sup></div>
+                <p><strong>Sufficiency (s<sub>p&minus;2</sub> &equiv; 0 &rArr; M<sub>p</sub> prime):</strong> If M<sub>p</sub> | s<sub>p&minus;2</sub>, then for any prime factor q | M<sub>p</sub>, &omega;<sup>2<sup>p&minus;2</sup></sup> + &omega;&#772;<sup>2<sup>p&minus;2</sup></sup> &equiv; 0 (mod q), so &omega;<sup>2<sup>p&minus;1</sup></sup> &equiv; &minus;1 and &omega;<sup>2<sup>p</sup></sup> &equiv; 1 in &#8484;[&radic;3]/(q). Thus the multiplicative order of &omega; is exactly 2<sup>p</sup>. Since |(&#8484;[&radic;3]/(q))<sup>&times;</sup>| &le; q<sup>2</sup> &minus; 1, we get 2<sup>p</sup> &le; q<sup>2</sup> &minus; 1 &rArr; q &gt; &radic;M<sub>p</sub>, forcing M<sub>p</sub> to be prime!</p>
+                <p style="margin-bottom:0;"><strong>Necessity (M<sub>p</sub> prime &rArr; s<sub>p&minus;2</sub> &equiv; 0):</strong> When M<sub>p</sub> is prime and p &ge; 3 is odd, M<sub>p</sub> &equiv; 7 (mod 8) and M<sub>p</sub> &equiv; 1 (mod 3), giving Legendre symbols (2/M<sub>p</sub>) = +1 and (3/M<sub>p</sub>) = &minus;1. Using the Frobenius automorphism in &#120125;<sub>M<sub>p</sub><sup>2</sup></sub>, &omega;<sup>(M<sub>p</sub>+1)/2</sup> = &minus;1, hence s<sub>p&minus;2</sub> &equiv; 0 (mod M<sub>p</sub>).</p>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> (1) Invalid for p = 2 (M<sub>2</sub> = 3 is prime, yet s<sub>0</sub> = 4 &equiv; 1 &ne; 0 mod 3) and composite p. (2) A single unrecovered hardware/FFT bit-flip destroys the entire sequence with no way to verify mid-run &mdash; which is why GIMPS moved first-time testing to PRP + Gerbicz.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (d) PRP Test -->
+        <div class="lab-panel" id="panel-prp" role="tabpanel" aria-labelledby="tab-prp">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Base-3 Fermat PRP Test (GIMPS First-Time Standard)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> GIMPS now uses a base-3 Fermat Probable Prime (PRP) test &mdash; specifically checking <code>3<sup>(M<sub>p</sub>&minus;1)/2</sup> &equiv; &minus;1</code> or <code>3<sup>2<sup>p&minus;1</sup></sup> &equiv; 9 (mod M<sub>p</sub>)</code> (optionally paired with a Lucas-sequence check, as in Baillie&ndash;PSW). Because it is pure modular squaring with a fixed base, it supports the <strong>Gerbicz error check</strong> and <strong>PRP proof files</strong>, making it both cheaper and far more error-resilient than LL for first-time sweeps.
+              </p>
+              <div class="formula-box">Fermat PRP (base 3): &nbsp; 3<sup>M<sub>p</sub>&minus;1</sup> &equiv; 1 (mod M<sub>p</sub>) &nbsp;&hArr;&nbsp; squaring p times from 3 gives 3<sup>2<sup>p</sup></sup> &equiv; 9 (mod M<sub>p</sub>)</div>
+              <div class="controls-row">
+                <label for="prp-p">Odd prime p:</label>
+                <input type="number" id="prp-p" value="11" min="3" max="127" style="width:90px;">
+                <button class="btn btn-sm" type="button" data-prp-preset="7">p=7</button>
+                <button class="btn btn-sm" type="button" data-prp-preset="11">p=11</button>
+                <button class="btn btn-sm" type="button" data-prp-preset="23">p=23</button>
+                <button class="btn btn-sm" type="button" data-prp-preset="31">p=31</button>
+                <button class="btn btn-primary btn-sm" id="prp-run" type="button">Run Base-3 PRP</button>
+              </div>
+              <div id="prp-status" class="callout">Run Base-3 PRP to compare its output against Lucas&ndash;Lehmer.</div>
+              <div class="log-box" id="prp-log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">LL vs. PRP: Why GIMPS Switched</h4>
+              <div class="info-box" style="font-size:13px;">
+                <ul style="margin:0;padding-left:18px;line-height:1.6;">
+                  <li><strong>Cost:</strong> Both need ~p modular squarings, but PRP + proof eliminates the need for a full second double-check run (saving ~50% of global compute!).</li>
+                  <li><strong>Error immunity:</strong> PRP supports the Gerbicz check (nearly zero overhead) to catch hardware/FFT glitches immediately.</li>
+                  <li><strong>Honest claim:</strong> A passing PRP test only lets you claim <strong>"probable prime"</strong> &mdash; never "proven prime".</li>
+                </ul>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Base-3 Fermat PRP is <em>probabilistic</em>: base-3 pseudoprimes (composites n with 3<sup>n&minus;1</sup> &equiv; 1 mod n) exist in general, though no composite Mersenne number M<sub>p</sub> (p prime) is known to be a base-3 pseudoprime. Even so, GIMPS <em>always</em> runs an exact LL test on any PRP hit before announcing a discovery.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (e) Multiplication Under the Hood -->
+        <div class="lab-panel" id="panel-mul" role="tabpanel" aria-labelledby="tab-mul">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Multiplication Under the Hood &amp; Crandall's IBDWT</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Squaring a 136-million-bit integer is the true bottleneck of every LL and PRP step. Naive schoolbook multiplication would take ~10<sup>16</sup> operations per squaring! Modern GIMPS software uses Richard Crandall's <strong><button class="term-def" type="button" data-term="ibdwt">Irrational Base Discrete Weighted Transform (IBDWT)</button></strong>.
+              </p>
+              <div class="formula-box">
+                Schoolbook: O(n&sup2;) &rarr; Karatsuba: O(n<sup>1.585</sup>) &rarr; FFT: O(n log n) &rarr; IBDWT: cyclic FFT of length N with weights w<sub>j</sub> = 2<sup>&lceil;jp/N&rceil; &minus; jp/N</sup>
+              </div>
+              <div class="controls-row">
+                <label for="mul-p">Inspect exponent p:</label>
+                <input type="range" id="mul-p" min="1000" max="150000000" step="1000" value="136279841" style="flex:1;min-width:140px;">
+                <span class="num" id="mul-p-val">136,279,841</span>
+              </div>
+              <div id="mul-breakdown" class="info-box" style="margin-top:8px;"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Why IBDWT + Memory Bandwidth Matter <span class="prov prov-local">&#9881; computed locally</span></h4>
+              <div class="chart-box" id="mul-chart" aria-label="Asymptotic multiplication complexity comparison"></div>
+              <div class="info-box" style="margin-top:10px;font-size:13px;">
+                <strong>The Memory-Bandwidth Wall:</strong> For M<sub>136,279,841</sub>, an 8M-point double-precision FFT array is ~64 MB &mdash; far larger than CPU L1/L2 caches! Performance becomes limited by RAM/VRAM bandwidth rather than ALU FLOPs. High-bandwidth GPU memory (e.g., H100's 3.35 TB/s HBM3) is why Luke Durant's GPU fleet broke the 6-year drought in 2024.
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Floating-point FFTs accumulate round-off error. If the maximum rounding error in any limb approaches 0.5, the integer carry breaks silently &mdash; necessitating a larger FFT length N (more RAM &amp; time) and the Gerbicz error check.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (f) Gerbicz Error Detection -->
+        <div class="lab-panel" id="panel-gerbicz" role="tabpanel" aria-labelledby="tab-gerbicz">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Gerbicz Error Check (2019)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Before 2019, a single cosmic-ray bit-flip or FFT round-off glitch during a 3-week LL run silently corrupted the final residue &mdash; turning discovery into a lottery and forcing GIMPS to run every exponent <em>twice</em>. Robert Gerbicz's 2019 check maintains a cheap auxiliary product <code>u(t)</code> every <code>B</code> squarings (typically B &approx; 2000) that verifies the entire block with &lt;0.1% overhead.
+              </p>
+              <div class="formula-box">d(t) = 3<sup>2<sup>tB</sup></sup> mod M<sub>p</sub>, &nbsp; u(t+1) = u(t)<sup>2<sup>B</sup></sup> &middot; d(t) mod M<sub>p</sub> &nbsp;|&nbsp; Check: u(t+1) &middot; d(t+1) &equiv; u(t)<sup>2<sup>B</sup></sup> &middot; d(t) &middot; d(t+1) (mod M<sub>p</sub>)</div>
+              <div class="controls-row">
+                <label for="gb-p">Demo p:</label>
+                <input type="number" id="gb-p" value="31" min="11" max="127" style="width:80px;">
+                <label for="gb-err">Inject 1-bit glitch at step k:</label>
+                <input type="number" id="gb-err" value="12" min="0" max="120" style="width:80px;">
+                <button class="btn btn-primary btn-sm" id="gb-run" type="button">Simulate With Glitch</button>
+                <button class="btn btn-sm" id="gb-clean" type="button">Simulate Clean Run</button>
+              </div>
+              <div id="gb-status" class="callout">Inject a 1-bit error at any iteration k to see Gerbicz catch and roll back to the last checkpoint, vs. an unguarded LL run that silently outputs garbage.</div>
+              <div class="log-box" id="gb-log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Old Double-Check vs. Gerbicz + PRP Proof</h4>
+              <div class="info-box" style="font-size:13px;line-height:1.6;">
+                <p style="margin-top:0;"><strong>Old System (pre-2019):</strong> Run LL once (cost 1.0&times;). Years later, another volunteer runs LL again (cost 1.0&times;). If the 64-bit residues disagree, run a <em>third</em> time (3.0&times;). Total cost &ge; 2.0&times;.</p>
+                <p style="margin-bottom:0;"><strong>Modern System (2019+):</strong> Run PRP with Gerbicz check (cost ~1.001&times;). Any hardware glitch is caught within seconds and rolled back to the last checkpoint. Produce a compact PRP proof file verified independently in &lt;0.5% of the runtime. Total cost ~1.01&times;!</p>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Gerbicz detects <em>transient</em> computation errors during the loop. It does not catch a bug in the initial exponent parsing or a deterministic software bug that corrupts both <code>d(t)</code> and <code>u(t)</code> identically &mdash; which is why independent PRP proof verification is still required.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (g) Certification -->
+        <div class="lab-panel" id="panel-cert" role="tabpanel" aria-labelledby="tab-cert">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">PRP Proof Files &amp; Discovery Certification</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> A single volunteer reporting "residue = 1" could be a hardware glitch, a software bug, or a hoax. GIMPS uses Pietrzak-style verifiable delay proofs (implemented in Prime95 &amp; PRPLL): during the PRP run, the client saves <code>2<sup>s</sup></code> intermediate residues (e.g. 64&ndash;256 checkpoints) into a proof file. A verifier combines them with a Fiat&ndash;Shamir hash challenge and confirms the entire multi-week computation in minutes!
+              </p>
+              <div class="formula-box">Proof depth s: &nbsp; Verifier cost &approx; (p / 2<sup>s</sup>) squarings + s multiplications &nbsp; (&lt;1% of prover work!)</div>
+              <div class="controls-row">
+                <label for="cert-p">Exponent p:</label>
+                <input type="number" id="cert-p" value="136279841" min="1000" max="500000000" style="width:140px;">
+                <label for="cert-s">Proof power s:</label>
+                <input type="range" id="cert-s" min="5" max="10" value="8">
+                <span class="num" id="cert-s-val">s = 8 (256 checkpoints)</span>
+              </div>
+              <div id="cert-calc" class="info-box"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Why "Probable Prime" &ne; Announced Discovery</h4>
+              <div class="info-box" style="font-size:13px;line-height:1.6;">
+                <ol style="margin:0;padding-left:18px;">
+                  <li><strong>11 Oct 2024:</strong> NVIDIA A100 GPU in Dublin reports M<sub>136,279,841</sub> as a <strong>probable prime</strong> (PRP pass). Nothing is announced publicly yet.</li>
+                  <li><strong>12 Oct 2024:</strong> NVIDIA H100 GPU in San Antonio runs an independent <strong>Lucas&ndash;Lehmer</strong> test &rarr; s<sub>p&minus;2</sub> &equiv; 0 &rarr; <strong>proven prime</strong>!</li>
+                  <li><strong>12&ndash;21 Oct 2024:</strong> Additional independent verifications across different hardware and software (Prime95, PRPLL, GpuOwl) confirm the result.</li>
+                  <li><strong>21 Oct 2024:</strong> GIMPS publishes the official press release. <a class="prov prov-src" href="https://www.mersenne.org/primes/?press=M136279841" target="_blank" rel="noopener">&#8599; mersenne.org</a></li>
+                </ol>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> A PRP proof certifies that the <em>PRP calculation was performed honestly without error</em>. For composite results, that eliminates double-checking. For a <strong>probable prime</strong> hit, it still does not turn a probabilistic test into a deterministic proof &mdash; an exact Lucas&ndash;Lehmer test is always run to certify a new Mersenne prime.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COST & COMPLEXITY CALCULATOR -->
+    <section class="section" id="sec-calc" aria-labelledby="h-calc">
+      <div class="section-head">
+        <h2 id="h-calc"><span class="sec-num">05</span> Cost &amp; Complexity Calculator <span class="prov prov-local">&#9881; computed locally</span> <span class="prov prov-est">&#8776; model estimate</span></h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-calc" aria-expanded="true" aria-controls="body-calc">Collapse</button>
+      </div>
+      <div class="section-body" id="body-calc">
+        <div class="calc-grid">
+          <div class="info-box">
+            <h4 style="margin-top:0;">Parameters</h4>
+            <div class="controls-row">
+              <label for="calc-p">Exponent p:</label>
+              <input type="number" id="calc-p" value="136279841" min="3" max="5000000000" style="width:155px;">
+            </div>
+            <div class="controls-row">
+              <button class="btn btn-sm" type="button" data-calc-p="82589933">M<sub>82.5M</sub> (51st)</button>
+              <button class="btn btn-sm" type="button" data-calc-p="136279841">M<sub>136.2M</sub> (52nd)</button>
+              <button class="btn btn-sm" type="button" data-calc-p="332192809">100M digits ($150k EFF)</button>
+              <button class="btn btn-sm" type="button" data-calc-p="3321928095">1B digits ($250k EFF)</button>
+            </div>
+            <div class="controls-row" style="margin-top:10px;">
+              <label for="calc-gflops">Effective FFT Throughput (GFLOP/s):</label>
+              <input type="range" id="calc-gflops" min="10" max="5000" step="10" value="800" style="width:100%;">
+              <span class="num" id="calc-gflops-val">800 GFLOP/s (high-end GPU effective FFT)</span>
+            </div>
+            <div class="controls-row">
+              <label for="calc-watts">System Power (W):</label>
+              <input type="number" id="calc-watts" value="350" min="15" max="10000" style="width:95px;">
+              <label for="calc-rate">$/kWh:</label>
+              <input type="number" id="calc-rate" value="0.12" min="0.01" max="2" step="0.01" style="width:85px;">
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:0;">
+              Note: Effective sustained double-precision FFT throughput is strongly memory-bandwidth limited (typically 30&ndash;150 GFLOP/s on a modern desktop CPU, 400&ndash;2,500 GFLOP/s on an FP64-capable GPU). Values shown are transparent model estimates, not hardware benchmarks.
+            </p>
+          </div>
+          <div class="calc-metrics" id="calc-output" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: HISTORY TIMELINE -->
+    <section class="section" id="sec-history" aria-labelledby="h-history">
+      <div class="section-head">
+        <h2 id="h-history"><span class="sec-num">06</span> History Timeline (300 BCE &ndash; 2026)</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a class="prov prov-src" href="https://www.mersenne.org/primes/" target="_blank" rel="noopener">&#8599; mersenne.org/primes</a>
+          <button class="btn btn-sm" type="button" data-collapse="body-history" aria-expanded="true" aria-controls="body-history">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-history">
+        <div class="controls-row" role="group" aria-label="Filter timeline by era">
+          <button class="btn btn-sm active" type="button" data-era="ALL">All Milestones</button>
+          <button class="btn btn-sm" type="button" data-era="CLASSICAL">Classical (to 1951)</button>
+          <button class="btn btn-sm" type="button" data-era="COMPUTER">Early Computers (1952&ndash;1995)</button>
+          <button class="btn btn-sm" type="button" data-era="GIMPS">GIMPS Era (1996&ndash;2026)</button>
+          <button class="btn btn-sm" type="button" data-era="REFUTED">Refuted Claims Only</button>
+        </div>
+        <div class="timeline-track" id="timeline-track" tabindex="0" aria-label="Scrollable Mersenne prime history timeline"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: GLOSSARY + DERIVATIONS -->
+    <section class="section" id="sec-glossary" aria-labelledby="h-glossary">
+      <div class="section-head">
+        <h2 id="h-glossary"><span class="sec-num">07</span> Glossary &amp; Mathematical Derivations</h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-glossary" aria-expanded="true" aria-controls="body-glossary">Collapse</button>
+      </div>
+      <div class="section-body" id="body-glossary">
+        <h3 style="margin-top:0;">Rigorous Derivations</h3>
+        <details class="deriv-card" open>
+          <summary>1. Why every prime factor q of M<sub>p</sub> (for prime p) satisfies q = 2kp + 1</summary>
+          <div style="margin-top:8px;font-size:13.5px;line-height:1.6;">
+            <p>Suppose p is prime and q is a prime dividing M<sub>p</sub> = 2<sup>p</sup> &minus; 1. Clearly q is odd (since M<sub>p</sub> is odd), so gcd(2, q) = 1. We have <code>2<sup>p</sup> &equiv; 1 (mod q)</code>.</p>
+            <p>Let d = ord<sub>q</sub>(2) be the smallest positive integer with 2<sup>d</sup> &equiv; 1 (mod q). Then d | p. Since p is prime and 2<sup>1</sup> &equiv; 2 &ne; 1 (mod q), we must have <strong>d = p</strong>.</p>
+            <p>By Fermat's Little Theorem, <code>2<sup>q&minus;1</sup> &equiv; 1 (mod q)</code>, so d = p divides q &minus; 1. Since q is odd, q &minus; 1 is even. For odd prime p, gcd(2, p) = 1, so 2p | (q &minus; 1). Therefore <strong>q = 2kp + 1</strong> for some positive integer k. (For p = 2, M<sub>2</sub> = 3 = 2&middot;0.5&middot;2 + 1 is the lone even-exponent prime.)</p>
+          </div>
+        </details>
+
+        <details class="deriv-card">
+          <summary>2. Why every prime factor q of M<sub>p</sub> (for odd prime p) satisfies q &equiv; &plusmn;1 (mod 8)</summary>
+          <div style="margin-top:8px;font-size:13.5px;line-height:1.6;">
+            <p>Since q | (2<sup>p</sup> &minus; 1) and p is odd, we can write p + 1 = 2m for an integer m = (p + 1)/2. Multiply <code>2<sup>p</sup> &equiv; 1 (mod q)</code> by 2:</p>
+            <div class="formula-box">2 &equiv; 2<sup>p+1</sup> = (2<sup>(p+1)/2</sup>)<sup>2</sup> (mod q)</div>
+            <p>Thus <strong>2 is a quadratic residue modulo q</strong>, meaning the Legendre symbol (2/q) = +1. By the Second Supplement to Quadratic Reciprocity, (2/q) = (&minus;1)<sup>(q<sup>2</sup>&minus;1)/8</sup> = +1 if and only if <strong>q &equiv; 1 or 7 (mod 8)</strong> (i.e. q &equiv; &plusmn;1 mod 8). This immediately eliminates half of all <code>2kp + 1</code> trial-factoring candidates!</p>
+          </div>
+        </details>
+
+        <details class="deriv-card">
+          <summary>3. Why Lucas&ndash;Lehmer requires p to be odd and prime</summary>
+          <div style="margin-top:8px;font-size:13.5px;line-height:1.6;">
+            <p><strong>Why p must be prime:</strong> If p = ab with a, b &gt; 1, then using the geometric series identity:</p>
+            <div class="formula-box">2<sup>ab</sup> &minus; 1 = (2<sup>a</sup> &minus; 1)(2<sup>a(b&minus;1)</sup> + 2<sup>a(b&minus;2)</sup> + &hellip; + 2<sup>a</sup> + 1)</div>
+            <p>Both factors exceed 1, so M<sub>ab</sub> is always composite. (Contrapositive: M<sub>p</sub> prime &rArr; p prime.)</p>
+            <p><strong>Why p must be odd for LL:</strong> The LL recurrence starts at s<sub>0</sub> = 4 = (2+&radic;3) + (2&minus;&radic;3) and requires M<sub>p</sub> &equiv; 7 (mod 8) and M<sub>p</sub> &equiv; 1 (mod 3) so that (2/M<sub>p</sub>) = +1 and (3/M<sub>p</sub>) = &minus;1. Those congruences hold for all odd p &ge; 3 (since 2<sup>odd</sup> &equiv; 2 mod 3 &rArr; 2<sup>odd</sup>&minus;1 &equiv; 1 mod 3, and 2<sup>p</sup> &ge; 8 &rArr; M<sub>p</sub> &equiv; 7 mod 8), whereas p = 2 gives M<sub>2</sub> = 3 where 3 | M<sub>2</sub> and s<sub>0</sub> = 4 &equiv; 1 &ne; 0 (mod 3).</p>
+          </div>
+        </details>
+
+        <h3 style="margin-top:18px;">Interactive Glossary <span style="font-size:12.5px;font-weight:400;color:var(--text-muted);">(also click any dotted term anywhere on the page)</span></h3>
+        <div class="controls-row">
+          <input type="text" id="glossary-search" placeholder="Search glossary terms..." aria-label="Search glossary terms" style="min-width:220px;">
+        </div>
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: QUIZ MODE -->
+    <section class="section" id="sec-quiz" aria-labelledby="h-quiz">
+      <div class="section-head">
+        <h2 id="h-quiz"><span class="sec-num">08</span> Quiz Mode &mdash; Test Your Number Theory</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="status-pill" id="quiz-score-pill">Score: 0 / 12</span>
+          <button class="btn btn-sm" id="quiz-reset" type="button">Reset Quiz</button>
+          <button class="btn btn-sm" type="button" data-collapse="body-quiz" aria-expanded="true" aria-controls="body-quiz">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-quiz">
+        <div id="quiz-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div>
+      <strong>MERSENNE WATCH</strong> &mdash; Single-file, offline-capable computational number theory dashboard.
+      Primary sources: <a href="https://www.mersenne.org/" target="_blank" rel="noopener">mersenne.org</a>,
+      <a href="https://www.mersenne.ca/" target="_blank" rel="noopener">mersenne.ca</a>,
+      <a href="https://www.eff.org/awards/coop" target="_blank" rel="noopener">eff.org</a>,
+      <a href="https://arxiv.org/list/math.NT/recent" target="_blank" rel="noopener">arXiv math.NT</a>.
+    </div>
+    <div>Cached snapshot verified 22 Dec 2026 &bull; All local math computed via BigInt &amp; Web Workers.</div>
+  </footer>
+
+  <!-- Inline term definition popover -->
+  <div id="term-popover" class="term-popover" role="dialog" aria-label="Glossary definition">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+      <strong id="tp-title"></strong>
+      <button class="btn btn-sm" id="tp-close" type="button" aria-label="Close definition" style="padding:1px 6px;">&times;</button>
+    </div>
+    <div id="tp-body" style="color:var(--text-muted);line-height:1.45;"></div>
+  </div>
+
+  <script>
+/* MERSENNE WATCH — Verified Ground-Truth Datasets (Snapshot: 22 Dec 2026) */
+
+const SNAPSHOT_DATE = "22 Dec 2026";
+const LOG10_2 = Math.log10(2);
+
+// All 52 known Mersenne primes (verified against mersenne.org/primes/)
+// Rank 52 (M_136279841) is provisionally #52 pending verification of exponents between 84,339,187 and 136,279,841.
+const KNOWN_PRIMES = [
+  { rank: 1, p: 2, date: "c. 500 BCE", finder: "Ancient Greek mathematicians", hw: "By hand" },
+  { rank: 2, p: 3, date: "c. 500 BCE", finder: "Ancient Greek mathematicians", hw: "By hand" },
+  { rank: 3, p: 5, date: "c. 300 BCE", finder: "Ancient Greek mathematicians", hw: "By hand" },
+  { rank: 4, p: 7, date: "c. 300 BCE", finder: "Ancient Greek mathematicians", hw: "By hand" },
+  { rank: 5, p: 13, date: "1456", finder: "Anonymous (Codex Latinus Monacensis)", hw: "By hand" },
+  { rank: 6, p: 17, date: "1588", finder: "Pietro Cataldi", hw: "By hand" },
+  { rank: 7, p: 19, date: "1588", finder: "Pietro Cataldi", hw: "By hand" },
+  { rank: 8, p: 31, date: "1772", finder: "Leonhard Euler", hw: "By hand (trial division)" },
+  { rank: 9, p: 61, date: "1883", finder: "Ivan Mikheevich Pervushin", hw: "By hand" },
+  { rank: 10, p: 89, date: "1911", finder: "Ralph Ernest Powers", hw: "By hand (Lucas–Lehmer)" },
+  { rank: 11, p: 107, date: "1914", finder: "Ralph Ernest Powers", hw: "By hand (Lucas–Lehmer)" },
+  { rank: 12, p: 127, date: "1876", finder: "Édouard Lucas", hw: "By hand (19 years)" },
+  { rank: 13, p: 521, date: "30 Jan 1952", finder: "Raphael M. Robinson", hw: "SWAC computer" },
+  { rank: 14, p: 607, date: "30 Jan 1952", finder: "Raphael M. Robinson", hw: "SWAC computer" },
+  { rank: 15, p: 1279, date: "25 Jun 1952", finder: "Raphael M. Robinson", hw: "SWAC computer" },
+  { rank: 16, p: 2203, date: "7 Oct 1952", finder: "Raphael M. Robinson", hw: "SWAC computer" },
+  { rank: 17, p: 2281, date: "9 Oct 1952", finder: "Raphael M. Robinson", hw: "SWAC computer" },
+  { rank: 18, p: 3217, date: "8 Sep 1957", finder: "Hans Riesel", hw: "BESK computer" },
+  { rank: 19, p: 4253, date: "3 Nov 1961", finder: "Alexander Hurwitz", hw: "IBM 7090" },
+  { rank: 20, p: 4423, date: "3 Nov 1961", finder: "Alexander Hurwitz", hw: "IBM 7090" },
+  { rank: 21, p: 9689, date: "11 May 1963", finder: "Donald B. Gillies", hw: "ILLIAC II" },
+  { rank: 22, p: 9941, date: "16 May 1963", finder: "Donald B. Gillies", hw: "ILLIAC II" },
+  { rank: 23, p: 11213, date: "2 Jun 1963", finder: "Donald B. Gillies", hw: "ILLIAC II" },
+  { rank: 24, p: 19937, date: "4 Mar 1971", finder: "Bryant Tuckerman", hw: "IBM 360/91" },
+  { rank: 25, p: 21701, date: "30 Oct 1978", finder: "Landon Curt Noll & Laura Nickel", hw: "CDC Cyber 174" },
+  { rank: 26, p: 23209, date: "9 Feb 1979", finder: "Landon Curt Noll", hw: "CDC Cyber 174" },
+  { rank: 27, p: 44497, date: "8 Apr 1979", finder: "Harry L. Nelson & David Slowinski", hw: "Cray-1" },
+  { rank: 28, p: 86243, date: "25 Sep 1982", finder: "David Slowinski", hw: "Cray-1" },
+  { rank: 29, p: 110503, date: "29 Jan 1988", finder: "Walter Colquitt & Luke Welsh", hw: "NEC SX-2" },
+  { rank: 30, p: 132049, date: "19 Sep 1983", finder: "David Slowinski", hw: "Cray X-MP" },
+  { rank: 31, p: 216091, date: "1 Sep 1985", finder: "David Slowinski", hw: "Cray X-MP/24" },
+  { rank: 32, p: 756839, date: "17 Feb 1992", finder: "David Slowinski & Paul Gage", hw: "Cray-2" },
+  { rank: 33, p: 859433, date: "4 Jan 1994", finder: "David Slowinski & Paul Gage", hw: "Cray C90" },
+  { rank: 34, p: 1257787, date: "3 Sep 1996", finder: "David Slowinski & Paul Gage", hw: "Cray T94" },
+  { rank: 35, p: 1398269, date: "13 Nov 1996", finder: "GIMPS / Joel Armengaud", hw: "90 MHz Pentium" },
+  { rank: 36, p: 2976221, date: "24 Aug 1997", finder: "GIMPS / Gordon Spence", hw: "100 MHz Pentium" },
+  { rank: 37, p: 3021377, date: "27 Jan 1998", finder: "GIMPS / Roland Clarkson", hw: "200 MHz Pentium" },
+  { rank: 38, p: 6972593, date: "1 Jun 1999", finder: "GIMPS / Nayan Hajratwala", hw: "350 MHz Pentium II (EFF $50k)" },
+  { rank: 39, p: 13466917, date: "14 Nov 2001", finder: "GIMPS / Michael Cameron", hw: "800 MHz AMD T-Bird" },
+  { rank: 40, p: 20996011, date: "17 Nov 2003", finder: "GIMPS / Michael Shafer", hw: "2 GHz Pentium 4" },
+  { rank: 41, p: 24036583, date: "15 May 2004", finder: "GIMPS / Josh Findley", hw: "2.4 GHz Pentium 4" },
+  { rank: 42, p: 25964951, date: "18 Feb 2005", finder: "GIMPS / Martin Nowak", hw: "2.4 GHz Pentium 4" },
+  { rank: 43, p: 30402457, date: "15 Dec 2005", finder: "GIMPS / Curtis Cooper & Steven Boone", hw: "CMSU Pentium 4 cluster" },
+  { rank: 44, p: 32582657, date: "4 Sep 2006", finder: "GIMPS / Curtis Cooper & Steven Boone", hw: "CMSU Pentium 4 cluster" },
+  { rank: 45, p: 37156667, date: "6 Sep 2008", finder: "GIMPS / Hans-Michael Elvenich", hw: "Intel Core 2 Duo" },
+  { rank: 46, p: 42643801, date: "12 Apr 2009", finder: "GIMPS / Odd Magnar Strindmo", hw: "3 GHz Intel Core 2" },
+  { rank: 47, p: 43112609, date: "23 Aug 2008", finder: "GIMPS / Edson Smith (UCLA)", hw: "Dell OptiPlex 745 (EFF $100k)" },
+  { rank: 48, p: 57885161, date: "25 Jan 2013", finder: "GIMPS / Curtis Cooper", hw: "UCM Intel Core 2" },
+  { rank: 49, p: 74207281, date: "7 Jan 2016", finder: "GIMPS / Curtis Cooper", hw: "Intel Core i7-4790" },
+  { rank: 50, p: 77232917, date: "26 Dec 2017", finder: "GIMPS / Jonathan Pace", hw: "Intel Core i5-6600" },
+  { rank: 51, p: 82589933, date: "7 Dec 2018", finder: "GIMPS / Patrick Laroche", hw: "Intel Core i5-4590T (Confirmed #51: 4 Sep 2026)" },
+  { rank: 52, p: 136279841, date: "12 Oct 2024", finder: "GIMPS / Luke Durant", hw: "NVIDIA A100 (PRP) & H100 (LL) cloud GPUs (Announced 21 Oct 2024; provisional #52)" }
+];
+const KNOWN_PRIME_MAP = new Map(KNOWN_PRIMES.map(x => [x.p, x]));
+
+// Feed sources for live fetch attempt + CORS status reporting
+const FEED_SOURCES = [
+  { id: "mersenne", name: "mersenne.org", url: "https://www.mersenne.org/", expectedCors: "No ACAO header (CORS-blocked in browser)" },
+  { id: "forum", name: "mersenneforum.org", url: "https://www.mersenneforum.org/", expectedCors: "HTTP 403 / no CORS" },
+  { id: "mersenneca", name: "mersenne.ca", url: "https://www.mersenne.ca/", expectedCors: "HTTP 418 / no CORS" },
+  { id: "primegrid", name: "PrimeGrid", url: "https://www.primegrid.com/", expectedCors: "No ACAO header (CORS-blocked in browser)" },
+  { id: "arxiv", name: "arXiv math.NT", url: "https://export.arxiv.org/api/query?search_query=all:Mersenne+AND+cat:math.NT&max_results=5", expectedCors: "HTTP 429 / rate-limited" },
+  { id: "eff", name: "EFF Awards", url: "https://www.eff.org/awards/coop", expectedCors: "No ACAO header (CORS-blocked in browser)" }
+];
+
+// Verified cached feed items (Snapshot: 22 Dec 2026 — zero fabricated items)
+const CACHED_FEED_ITEMS = [
+  {
+    source: "mersenne.org",
+    date: "2026-12-22",
+    tag: "FACTOR FOUND",
+    title: "PrimeNet P−1 finds 34-digit factor of M_168,865,633",
+    summary: "Volunteer computer w5def513 found factor 1305670516832501139872391379091399 of M_168,865,633 via Pollard P−1 (B1=1,213,000, B2=642,951,660), proving it composite before PRP.",
+    url: "https://www.mersenne.org/report_recent_results/",
+    exponents: [168865633]
+  },
+  {
+    source: "mersenne.org",
+    date: "2026-12-05",
+    tag: "RECORD",
+    title: "All exponents below 143,000,000 tested at least once",
+    summary: "GIMPS passed the 143M first-time testing milestone (frontier now 143,192,669 as of 22 Dec 2026, with only 12 exponents left below 144M).",
+    url: "https://www.mersenne.org/report_milestones/",
+    exponents: [143192669, 136279841]
+  },
+  {
+    source: "mersenne.org",
+    date: "2026-09-04",
+    tag: "RECORD",
+    title: "Official: M_82,589,933 confirmed as the 51st Mersenne prime",
+    summary: "After more than 7.5 years of verification, every exponent below 82,589,933 has been double-checked (frontier now 84,339,187), officially locking in M_82,589,933 as #51.",
+    url: "https://www.mersenne.org/M82589933",
+    exponents: [82589933]
+  },
+  {
+    source: "arXiv math.NT",
+    date: "2026-05",
+    tag: "PAPER",
+    title: "Mersenne numbers and the doubling map (arXiv:2605.29130)",
+    summary: "Preprint in Number Theory studying structural properties of Mersenne numbers M_p = 2^p − 1 through the dynamics of the doubling map.",
+    url: "https://arxiv.org/abs/2605.29130",
+    exponents: []
+  },
+  {
+    source: "arXiv math.NT",
+    date: "2026-05",
+    tag: "PAPER",
+    title: "Three Brillhart–Lehmer–Selfridge primality proofs for Wagstaff numbers (arXiv:2605.18555)",
+    summary: "Applies classical primality proving techniques related to Mersenne/Wagstaff families (2^p + 1)/3, highlighting why Mersenne numbers enjoy a uniquely fast exact test.",
+    url: "https://arxiv.org/abs/2605.18555",
+    exponents: []
+  },
+  {
+    source: "mersenne.org",
+    date: "2025-09-08",
+    tag: "RECORD",
+    title: "All tests smaller than the 50th Mersenne prime M_77,232,917 verified",
+    summary: "GIMPS completed full verification of every exponent below 77,232,917, confirming Jonathan Pace's 2017 discovery as the 50th Mersenne prime.",
+    url: "https://www.mersenne.org/M77232917",
+    exponents: [77232917]
+  },
+  {
+    source: "mersenne.org",
+    date: "2024-10-21",
+    tag: "DISCOVERY",
+    title: "52nd Mersenne prime discovered: M_136,279,841 (41,024,320 digits)",
+    summary: "Luke Durant found M_136,279,841 using a global cloud GPU supercomputer — PRP on an NVIDIA A100 in Dublin (11 Oct 2024), proven prime via Lucas–Lehmer on an NVIDIA H100 in San Antonio (12 Oct 2024).",
+    url: "https://www.mersenne.org/primes/?press=M136279841",
+    exponents: [136279841]
+  },
+  {
+    source: "mersenne.org",
+    date: "2024-05",
+    tag: "SOFTWARE RELEASE",
+    title: "Prime95 v30.19 & GPU PRPLL ecosystem advances",
+    summary: "Prime95 v30.19 and Mihai Preda's / George Woltman's GPU PRPLL clients bring faster IBDWT transforms, Gerbicz error checking, and compact PRP proof generation to CPUs and GPUs.",
+    url: "https://www.mersenne.org/download/",
+    exponents: []
+  },
+  {
+    source: "EFF / Science Press",
+    date: "2026-12-22",
+    tag: "RECORD",
+    title: "EFF $150,000 (100M-digit) and $250,000 (1B-digit) prizes remain unclaimed",
+    summary: "At 41,024,320 digits, M_136,279,841 is ~41% of the way to the 100-million-digit threshold (p ≈ 332,192,809). Both Cooperative Computing Awards remain open.",
+    url: "https://www.eff.org/awards/coop",
+    exponents: [136279841, 332192809]
+  },
+  {
+    source: "mersenne.ca",
+    date: "2026-12-22",
+    tag: "FACTOR FOUND",
+    title: "Mersenne.ca factoring frontier exceeds 1.1 million catalogued factors",
+    summary: "mersenne.ca tracks trial factoring, P−1, and ECM frontiers across millions of exponents; direct browser fetches return HTTP 418, so individual exponents link out directly.",
+    url: "https://www.mersenne.ca/",
+    exponents: [409132589]
+  },
+  {
+    source: "PrimeGrid",
+    date: "2026-12-22",
+    tag: "SOFTWARE RELEASE",
+    title: "PrimeGrid & BOINC GPU volunteers support distributed prime searches",
+    summary: "PrimeGrid runs BOINC-based CPU and GPU searches across Proth, Cullen/Woodall, and Generalized Fermat primes alongside GIMPS's dedicated Mersenne pipeline.",
+    url: "https://www.primegrid.com/",
+    exponents: []
+  },
+  {
+    source: "mersenneforum.org",
+    date: "2026-12-22",
+    tag: "RUMOR",
+    title: "Forum watch: no unconfirmed Mersenne prime rumors active",
+    summary: "Mersenne Forum (mersenneforum.org) is where early PRP hits and GPU tuning breakthroughs are discussed; direct browser fetch returns HTTP 403. Any unverified claim stays tagged RUMOR until certified.",
+    url: "https://www.mersenneforum.org/",
+    exponents: []
+  }
+];
+
+// Real PrimeNet pipeline snapshot (captured 22 Dec 2026 09:00-09:01 UTC from mersenne.org/report_recent_results/)
+const PIPELINE_ROWS = [
+  { p: 409132589, stage: "TF", stageLabel: "Trial Factoring", bounds: "2^76 → 2^77", date: "2026-12-22 09:01", hw: "AKAPUTER (PrimeNet)", cost: "37.41 GHz-d (done)", status: "no factor found", badge: "b-nf", factor: null, sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 168865633, stage: "PM1", stageLabel: "Pollard P−1", bounds: "B1=1,213,000 / B2=642,951,660", date: "2026-12-22 09:01", hw: "w5def513 (PrimeNet)", cost: "356.99 GHz-d (5.4d)", status: "factor found (composite)", badge: "b-comp", factor: "1305670516832501139872391379091399", sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 169017259, stage: "PM1", stageLabel: "Pollard P−1", bounds: "B1=1,214,000 / B2=643,438,620", date: "2026-12-22 09:01", hw: "w710f66d (PrimeNet)", cost: "357.26 GHz-d (4.8d)", status: "no factor found", badge: "b-nf", factor: null, sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 168643129, stage: "PM1", stageLabel: "Pollard P−1", bounds: "B1=1,212,000 / B2=642,377,010", date: "2026-12-22 09:00", hw: "we40f9a1 (PrimeNet)", cost: "356.68 GHz-d (6.0d)", status: "no factor found", badge: "b-nf", factor: null, sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 169211083, stage: "PRP", stageLabel: "PRP First-Time", bounds: "Base-3 PRP + Gerbicz", date: "2026-12-22 09:01", hw: "w282c744 (PrimeNet)", cost: "658.04 GHz-d (17.0d)", status: "composite (C-PRP)", badge: "b-comp", factor: null, residue: "2A88A6D79E3BEB__", sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 169205441, stage: "PRP", stageLabel: "PRP First-Time", bounds: "Base-3 PRP + Gerbicz", date: "2026-12-22 08:59", hw: "we009283 (PrimeNet)", cost: "1,316.04 GHz-d (4.1d)", status: "composite (C-PRP)", badge: "b-comp", factor: null, residue: "E74EF37FA3CD55__", sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 150086539, stage: "PRP", stageLabel: "PRP First-Time", bounds: "Base-3 PRP + Gerbicz", date: "2026-12-22 09:01", hw: "w25e2251 (PrimeNet)", cost: "437.75 GHz-d (0.4d)", status: "composite (C-PRP)", badge: "b-comp", factor: null, residue: "D2A45FBA38E5E8__", sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 149542933, stage: "PRP", stageLabel: "PRP First-Time", bounds: "Base-3 PRP + Gerbicz", date: "2026-12-22 09:00", hw: "dh_v4_7 (PrimeNet)", cost: "436.17 GHz-d (1.3d)", status: "composite (C-PRP)", badge: "b-comp", factor: null, residue: "BCCCA086DB5719__", sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 169208971, stage: "CERT", stageLabel: "PRP Certification", bounds: "Proof file verified", date: "2026-12-22 09:01", hw: "w46ad696 (PrimeNet)", cost: "5.14 GHz-d (<0.1d)", status: "certified composite", badge: "b-info", factor: null, sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 150095579, stage: "CERT", stageLabel: "PRP Certification", bounds: "Proof file verified", date: "2026-12-22 09:01", hw: "w07850e6 (PrimeNet)", cost: "3.42 GHz-d (<0.1d)", status: "certified composite", badge: "b-info", factor: null, sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 3309071, stage: "CERT", stageLabel: "PRP Certification", bounds: "Proof file verified", date: "2026-12-22 09:00", hw: "fgridln-fs2 (PrimeNet)", cost: "0.0023 GHz-d", status: "certified composite", badge: "b-info", factor: null, sourceUrl: "https://www.mersenne.org/report_recent_results/" },
+  { p: 82589933, stage: "CERT", stageLabel: "Double-Check Complete", bounds: "LL verified; #51 locked", date: "2026-09-04", hw: "Intel Core i5-4590T / GIMPS", cost: "Verified", status: "proven prime", badge: "b-prime", factor: null, sourceUrl: "https://www.mersenne.org/M82589933" },
+  { p: 136279841, stage: "CERT", stageLabel: "LL Confirmed (Provisional #52)", bounds: "A100 PRP → H100 LL", date: "2024-10-12", hw: "NVIDIA A100 & H100 GPUs", cost: "242,342 exp. left to lock #52", status: "proven prime", badge: "b-prime", factor: null, sourceUrl: "https://www.mersenne.org/primes/?press=M136279841" }
+];
+const PIPELINE_MAP = new Map(PIPELINE_ROWS.map(r => [r.p, r]));
+
+// History Timeline (with refuted claims explicitly marked)
+const TIMELINE_ITEMS = [
+  { year: "~300 BCE", era: "CLASSICAL", title: "Euclid links Mersenne primes to perfect numbers", body: "In Elements (Book IX, Prop. 36), Euclid proves that if 2^p − 1 is prime, then 2^(p−1)(2^p − 1) is an even perfect number.", p: 7, refuted: false },
+  { year: "1536", era: "CLASSICAL", title: "Hudalricus Regius refutes 'all prime p give prime M_p'", body: "Shows M_11 = 2047 = 23 × 89 is composite — the smallest prime exponent whose Mersenne number is composite.", p: 11, refuted: true, refuteNote: "Refuted the early belief that M_p is prime for every prime p." },
+  { year: "1644", era: "CLASSICAL", title: "Marin Mersenne's famous conjecture (with 5 errors)", body: "In Cogitata Physico-Mathematica, Mersenne claimed M_p is prime for p = 2, 3, 5, 7, 13, 17, 19, 31, 67, 127, 257. He wrongly included 67 and 257, and missed 61, 89, and 107.", p: 67, refuted: true, refuteNote: "REFUTED IN PART: M_67 and M_257 are composite; M_61, M_89, M_107 are prime." },
+  { year: "1772", era: "CLASSICAL", title: "Euler proves M_31 = 2,147,483,647 is prime", body: "Using q = 2kp + 1 and q ≡ ±1 (mod 8), Euler checked divisors up to √M_31 by hand — a record that stood for over a century.", p: 31, refuted: false },
+  { year: "1876", era: "CLASSICAL", title: "Édouard Lucas proves M_127 prime by hand", body: "Inventing the precursor to the Lucas–Lehmer test, Lucas proved the 39-digit M_127 prime after 19 years of hand calculation — still the largest prime ever proved by hand.", p: 127, refuted: false },
+  { year: "1903", era: "CLASSICAL", title: "Frank Nelson Cole's silent lecture refutes M_67", body: "Without speaking a word at an AMS meeting, Cole computed 2^67 − 1 and 193,707,721 × 761,838,257,287 on a chalkboard, proving Mersenne's p = 67 entry composite.", p: 67, refuted: true, refuteNote: "Refuted Mersenne's 1644 claim for p = 67." },
+  { year: "1922", era: "CLASSICAL", title: "Maurice Kraitchik refutes M_257", body: "Proved M_257 composite (completing the correction of Mersenne's 1644 list, after Pervushin and Powers had found M_61, M_89, M_107).", p: 257, refuted: true, refuteNote: "Refuted Mersenne's 1644 claim for p = 257." },
+  { year: "1952", era: "COMPUTER", title: "SWAC computer finds 5 Mersenne primes in one year", body: "Raphael M. Robinson programmed SWAC with Lehmer's test and discovered M_521, M_607, M_1279, M_2203, and M_2281 — ushering in the computer era.", p: 521, refuted: false },
+  { year: "1979–1996", era: "COMPUTER", title: "Cray supercomputers dominate (M_44497 to M_1257787)", body: "David Slowinski, Paul Gage, and collaborators used Cray vector supercomputers to find 7 consecutive Mersenne primes before distributed PCs took over.", p: 1257787, refuted: false },
+  { year: "Jan 1996", era: "GIMPS", title: "George Woltman founds GIMPS", body: "With Scott Kurowski's PrimeNet server and Richard Crandall's IBDWT FFT multiplication, GIMPS launched the first major distributed computing project (predating SETI@home).", p: 1398269, refuted: false },
+  { year: "Nov 1996", era: "GIMPS", title: "First GIMPS discovery: M_1,398,269", body: "Joel Armengaud found the 35th Mersenne prime on a 90 MHz Intel Pentium PC, proving volunteer PCs could beat supercomputers.", p: 1398269, refuted: false },
+  { year: "1999 & 2008", era: "GIMPS", title: "GIMPS wins EFF $50k (1M digits) & $100k (10M digits)", body: "Nayan Hajratwala's M_6,972,593 (1999) broke 1 million digits; Edson Smith's M_43,112,609 at UCLA (2008) broke 10 million digits.", p: 43112609, refuted: false },
+  { year: "2018 → 2026", era: "GIMPS", title: "M_82,589,933 found (2018) & confirmed #51 (4 Sep 2026)", body: "Patrick Laroche discovered M_82,589,933 (24.86M digits) on an Intel Core i5-4590T. On 4 Sep 2026 GIMPS finished verifying every smaller exponent.", p: 82589933, refuted: false },
+  { year: "2019", era: "GIMPS", title: "Gerbicz error check & PRP proofs transform GIMPS", body: "Robert Gerbicz's nearly free error check + Pietrzak-style PRP proof files eliminated full double-checking, roughly doubling GIMPS's effective search speed.", p: null, refuted: false },
+  { year: "Oct 2024", era: "GIMPS", title: "GPU era: M_136,279,841 (41,024,320 digits)", body: "Luke Durant discovered the 52nd known Mersenne prime using cloud NVIDIA A100/H100 GPUs across 17 countries — the first Mersenne prime found on GPUs.", p: 136279841, refuted: false }
+];
+
+// Glossary for inline popovers and Section 7
+const GLOSSARY = {
+  "mersenne-number": {
+    title: "Mersenne Number (M_p)",
+    body: "An integer of the form M_p = 2^p − 1. If M_p is prime (and p > 1), then p must itself be prime. The converse is false: M_11 = 2047 = 23 × 89 is composite even though 11 is prime."
+  },
+  "trial-factoring": {
+    title: "Trial Factoring (TF)",
+    body: "Dividing M_p by candidate prime factors of the form q = 2kp + 1 with q ≡ ±1 (mod 8) up to a bit limit 2^b. TF only ever proves compositeness; finding 'no factor found' proves nothing about primality."
+  },
+  "pollard-p1": {
+    title: "Pollard P−1 Factoring",
+    body: "A factoring method that finds a prime factor q of M_p whenever q − 1 has only small prime factors (≤ B1 in Stage 1, plus at most one prime in (B1, B2] in Stage 2). Can find huge factors far beyond TF's reach."
+  },
+  "lucas-lehmer": {
+    title: "Lucas–Lehmer (LL) Test",
+    body: "An exact, deterministic primality test for M_p (odd prime p): start at s_0 = 4 and iterate s_{k+1} = s_k² − 2 (mod M_p). M_p is proven prime if and only if s_{p−2} ≡ 0 (mod M_p)."
+  },
+  "prp": {
+    title: "Probable Prime (PRP) Test",
+    body: "A fast probabilistic primality test — GIMPS uses a base-3 Fermat test (3^(M_p−1) ≡ 1 mod M_p). A passing PRP test allows claiming 'probable prime', never 'proven prime', until confirmed by LL."
+  },
+  "ibdwt": {
+    title: "Irrational Base Discrete Weighted Transform (IBDWT)",
+    body: "Richard Crandall's FFT multiplication trick that represents an integer in a variable-radix irrational base so that cyclic convolution automatically computes products modulo 2^p − 1 with no separate reduction step."
+  },
+  "gerbicz": {
+    title: "Gerbicz Error Check (2019)",
+    body: "A residue-tracking check run every ~2,000 squarings during a PRP test (<0.1% overhead) that catches virtually all transient hardware or FFT round-off errors and rolls back to the last good checkpoint."
+  },
+  "prp-proof": {
+    title: "PRP Proof File & Certification",
+    body: "A compact set of intermediate squaring residues saved during a PRP run (Pietrzak-style verifiable delay proof) allowing an independent verifier to certify the entire computation in <1% of the original time."
+  },
+  "montgomery": {
+    title: "Montgomery Reduction",
+    body: "An algorithm for modular multiplication a·b mod q that replaces expensive division by q with cheap bit-shifts and multiplications by transforming operands into Montgomery form (a·R mod q, where R is a power of 2)."
+  },
+  "smooth-number": {
+    title: "B-Smooth Number",
+    body: "An integer whose prime factors are all ≤ B. Pollard P−1 succeeds when a factor q of M_p has a B1-smooth value of q − 1 (or one extra prime factor ≤ B2 in Stage 2)."
+  },
+  "ghz-day": {
+    title: "GHz-Day",
+    body: "GIMPS's normalized unit of compute work, roughly equal to one day of testing on a reference 1 GHz Intel Pentium III CPU. Modern GPUs deliver thousands of GHz-days per calendar day."
+  },
+  "eff-award": {
+    title: "EFF Cooperative Computing Awards",
+    body: "Cash prizes from the Electronic Frontier Foundation for record primes: $50k (1M digits, claimed 1999), $100k (10M digits, claimed 2008), $150k (100M digits, UNCLAIMED), and $250k (1B digits, UNCLAIMED)."
+  }
+};
+
+// 12 Quiz Questions with explanations & misconception re-explanations
+const QUIZ_QUESTIONS = [
+  {
+    q: "Trial factoring checks M_p up to 2^76 and reports 'no factor found'. What does this prove?",
+    opts: [
+      "M_p is a proven prime.",
+      "M_p is a probable prime.",
+      "Nothing about primality — only that M_p has no prime factor smaller than 2^76.",
+      "M_p is definitely composite with two 77-bit factors."
+    ],
+    ans: 2,
+    explain: "Trial factoring can ONLY prove compositeness. Finding no factor below 2^76 leaves every factor ≥ 2^76 possible; almost all exponents that survive TF to 2^76 are still composite.",
+    wrongExplain: "Common misconception: surviving a deep TF run feels reassuring, but 2^76 is tiny compared to √M_p (which for p ≈ 10^8 has ~15 million digits!). Never call an exponent prime or probable prime from TF."
+  },
+  {
+    q: "Why must the exponent p be prime for M_p = 2^p − 1 to be prime?",
+    opts: [
+      "Because 2^p − 1 is even whenever p is composite.",
+      "Because if p = ab (a, b > 1), then (2^a − 1) algebraically divides (2^(ab) − 1).",
+      "Because the Lucas–Lehmer test only runs on prime numbers.",
+      "It doesn't — p = 15 gives a Mersenne prime."
+    ],
+    ans: 1,
+    explain: "2^(ab) − 1 = (2^a − 1)(2^(a(b−1)) + ... + 2^a + 1), giving a nontrivial factorization whenever p = ab is composite. For example, M_15 = 32767 is divisible by M_3 = 7 and M_5 = 31.",
+    wrongExplain: "Remember the geometric series factorization: 2^(ab) − 1 always splits cleanly when p = ab. So composite p guarantees composite M_p (though prime p does NOT guarantee prime M_p — see p = 11)."
+  },
+  {
+    q: "What is the exact status of M_11 = 2^11 − 1 = 2047?",
+    opts: [
+      "Proven prime (Lucas–Lehmer reaches s_9 ≡ 0 mod 2047).",
+      "Probable prime (passes base-3 PRP).",
+      "Composite: 2047 = 23 × 89, and Lucas–Lehmer ends at s_9 ≡ 1736 ≠ 0 (mod 2047).",
+      "Composite only because 11 is composite."
+    ],
+    ans: 2,
+    explain: "11 is prime, yet M_11 = 2047 = 23 × 89 is composite! Notice 23 = 2·1·11 + 1 and 23 ≡ 7 ≡ −1 (mod 8), so Trial Factoring catches it at k = 1. Lucas–Lehmer ends at s_9 ≡ 1736 (mod 2047).",
+    wrongExplain: "M_11 is the classic counterexample proving that 'p prime' is necessary but NOT sufficient for M_p to be prime. M_7 = 127 is prime (s_5 ≡ 0), whereas M_11 = 2047 is composite."
+  },
+  {
+    q: "An exponent passes GIMPS's base-3 Fermat PRP test. What are you honestly allowed to claim?",
+    opts: [
+      "Proven prime — publish the press release immediately.",
+      "Probable prime — strong evidence, but must be confirmed by an exact Lucas–Lehmer test before calling it proven prime.",
+      "No factor found.",
+      "Composite with high probability."
+    ],
+    ans: 1,
+    explain: "PRP is probabilistic (extremely strong, especially for Mersenne numbers, but not a deterministic proof). GIMPS always runs an exact Lucas–Lehmer test to certify a probable prime as a proven prime.",
+    wrongExplain: "Accuracy rule: never blur PRP and LL. A PRP pass yields 'probable prime'; only an exact deterministic test (like LL for odd prime p) yields 'proven prime'."
+  },
+  {
+    q: "Why did the 2019 Gerbicz error check transform GIMPS?",
+    opts: [
+      "It made FFT multiplication O(n) instead of O(n log n).",
+      "It proved that no base-3 pseudoprimes exist.",
+      "It catches transient hardware/FFT errors mid-run at <0.1% cost, eliminating the need for full double-checking when paired with PRP proofs.",
+      "It replaced Trial Factoring."
+    ],
+    ans: 2,
+    explain: "Before 2019, a single silent bit-flip during a weeks-long LL run corrupted the residue completely, requiring a full second run on another machine. Gerbicz detects errors within one block and rolls back cleanly.",
+    wrongExplain: "The Gerbicz check doesn't change the asymptotic multiplication complexity — it solves hardware/round-off reliability so GIMPS doesn't have to run every exponent twice."
+  },
+  {
+    q: "Every prime factor q of M_p (for odd prime p) must satisfy which two conditions?",
+    opts: [
+      "q = kp + 1 and q ≡ ±1 (mod 4)",
+      "q = 2kp + 1 and q ≡ ±1 (mod 8)",
+      "q = 2^k + 1 and q ≡ 3 (mod 8)",
+      "q < p^2 and q is a Mersenne prime"
+    ],
+    ans: 1,
+    explain: "By Lagrange's theorem and Fermat's Little Theorem, p | (q−1) and 2 | (q−1), so q = 2kp + 1. Since 2 ≡ (2^((p+1)/2))^2 (mod q), 2 is a quadratic residue mod q, forcing q ≡ ±1 (mod 8).",
+    wrongExplain: "Both constraints come directly from 2^p ≡ 1 (mod q): the order of 2 is p (giving q = 2kp + 1) and 2 is a square mod q (giving q ≡ 1 or 7 mod 8)."
+  },
+  {
+    q: "Why does GIMPS search Mersenne numbers specifically, rather than all large odd integers?",
+    opts: [
+      "Mersenne numbers are the only numbers with more than 10 million digits.",
+      "Because 2^p − 1 has a uniquely fast exact test (Lucas–Lehmer) and free modular reduction via IBDWT.",
+      "Because the EFF prize only accepts Mersenne primes.",
+      "Because all large primes are Mersenne primes."
+    ],
+    ans: 1,
+    explain: "General primality proving (like ECPP or AKS) is vastly slower at 40+ million digits. Mersenne numbers allow O(p) squarings with free mod-(2^p − 1) reduction via Crandall's IBDWT.",
+    wrongExplain: "The EFF awards accept ANY prime of 100M or 1B digits! GIMPS targets Mersenne numbers because their special structure makes primality testing orders of magnitude faster."
+  },
+  {
+    q: "When does Pollard P−1 succeed in finding a prime factor q of M_p?",
+    opts: [
+      "Whenever q is smaller than 2^76.",
+      "Whenever q − 1 is smooth (all its prime factors are ≤ B1, with at most one in (B1, B2]).",
+      "Whenever q + 1 is a power of 2.",
+      "Always, if you run it long enough on a GPU."
+    ],
+    ans: 1,
+    explain: "Pollard P−1 computes a^E mod M_p where E is divisible by all small prime powers ≤ B1. By Fermat's Little Theorem, if (q−1) | E, then q | (a^E − 1), so gcd(a^E − 1, M_p) reveals q — even if q is 100+ bits!",
+    wrongExplain: "P−1 does not depend on q's size directly; it depends on whether q − 1 factors into small primes (smoothness). That's how PrimeNet found a 34-digit factor of M_168,865,633 on 22 Dec 2026."
+  },
+  {
+    q: "What makes Richard Crandall's IBDWT (Irrational Base Discrete Weighted Transform) so fast for Mersenne numbers?",
+    opts: [
+      "It avoids floating-point arithmetic completely.",
+      "It encodes digits in a variable-radix irrational base so cyclic FFT convolution automatically reduces modulo 2^p − 1.",
+      "It skips the carry propagation step.",
+      "It only needs O(log p) memory."
+    ],
+    ans: 1,
+    explain: "In an ordinary FFT you must zero-pad to 2N to avoid wrap-around and then divide by M_p. IBDWT uses weights w_j = 2^(⌈jp/N⌉ − jp/N) so wrap-around implements mod (2^p − 1) for free at half the FFT length!",
+    wrongExplain: "IBDWT still uses floating-point FFTs and carry propagation — its breakthrough is halving the FFT size and making mod (2^p − 1) reduction automatic."
+  },
+  {
+    q: "Why does the Lucas–Lehmer test NOT apply to p = 2, even though M_2 = 3 is prime?",
+    opts: [
+      "Because 2 is composite.",
+      "Because s_0 = 4 ≡ 1 (mod 3) never reaches 0, and the ring proof requires odd p ≥ 3 so M_p ≡ 7 (mod 8) and (3/M_p) = −1.",
+      "Because 3 has no binary representation.",
+      "It actually does apply: s_0 ≡ 0 (mod 3)."
+    ],
+    ans: 1,
+    explain: "p = 2 is the lone even prime, giving M_2 = 3 where 3 | M_2 and s_{2−2} = s_0 = 4 ≡ 1 ≠ 0 (mod 3). The LL theorem explicitly states: for odd prime p ≥ 3, M_p is prime iff s_{p−2} ≡ 0 (mod M_p).",
+    wrongExplain: "Check it directly: s_0 = 4, and 4 mod 3 = 1 ≠ 0. M_2 = 3 is prime, so p = 2 must be handled as the special base case."
+  },
+  {
+    q: "As of Dec 2026, what is the status of the EFF $150,000 Cooperative Computing Award (100-million-digit prime)?",
+    opts: [
+      "Claimed by Luke Durant for M_136,279,841.",
+      "Claimed in 2018 by Patrick Laroche for M_82,589,933.",
+      "Unclaimed — M_136,279,841 has 41,024,320 digits (~41% of the 100M-digit target).",
+      "Discontinued by the EFF."
+    ],
+    ans: 2,
+    explain: "M_136,279,841 has 41,024,320 digits. Reaching 100,000,000 digits requires p ≥ 332,192,809. Both the $150k (100M-digit) and $250k (1B-digit) prizes remain unclaimed.",
+    wrongExplain: "Earlier EFF prizes ($50k for 1M digits in 1999; $100k for 10M digits in 2008) were claimed by GIMPS, but 41M digits is still under halfway to the $150k 100M-digit prize."
+  },
+  {
+    q: "Which of Marin Mersenne's 1644 prime exponents were later REFUTED as composite?",
+    opts: [
+      "p = 31 and p = 127",
+      "p = 67 (by Cole, 1903) and p = 257 (by Kraitchik, 1922)",
+      "p = 13 and p = 19",
+      "None — Mersenne's 1644 list had zero errors."
+    ],
+    ans: 1,
+    explain: "Mersenne's 1644 list had 5 errors: he wrongly included composite M_67 and M_257, and missed prime M_61, M_89, and M_107.",
+    wrongExplain: "M_31 (Euler, 1772) and M_127 (Lucas, 1876) are indeed prime! It was M_67 and M_257 that turned out to be composite."
+  }
+];
+
+
+/* MERSENNE WATCH — Inline Web Worker (BigInt + Montgomery Reduction) */
+
+function mwWorkerMain() {
+  function bitLength(n) {
+    return n === 0n ? 0 : n.toString(2).length;
+  }
+
+  class MontgomeryCtx {
+    constructor(n) {
+      this.n = n;
+      this.rBits = BigInt(bitLength(n));
+      this.R = 1n << this.rBits;
+      this.mask = this.R - 1n;
+      let inv = 1n;
+      for (let k = 1n; k < this.rBits; k <<= 1n) {
+        inv = (inv * (2n - n * inv)) & this.mask;
+      }
+      this.nPrime = (this.R - inv) & this.mask;
+      this.r2 = (this.R * this.R) % n;
+      this.oneM = this.redc(this.r2);
+    }
+    redc(T) {
+      const m = ((T & this.mask) * this.nPrime) & this.mask;
+      let t = (T + m * this.n) >> this.rBits;
+      if (t >= this.n) t -= this.n;
+      return t;
+    }
+    toMont(a) {
+      const x = ((a % this.n) + this.n) % this.n;
+      return this.redc(x * this.r2);
+    }
+    fromMont(aM) {
+      return this.redc(aM);
+    }
+    mul(aM, bM) {
+      return this.redc(aM * bM);
+    }
+    pow(base, exp) {
+      let res = this.oneM;
+      let b = this.toMont(base);
+      let e = exp;
+      while (e > 0n) {
+        if (e & 1n) res = this.mul(res, b);
+        b = this.mul(b, b);
+        e >>= 1n;
+      }
+      return this.fromMont(res);
+    }
+  }
+
+  function gcdBig(a, b) {
+    a = a < 0n ? -a : a;
+    b = b < 0n ? -b : b;
+    while (b !== 0n) {
+      const t = a % b;
+      a = b;
+      b = t;
+    }
+    return a;
+  }
+
+  function modMp(x, p, Mp) {
+    const bp = BigInt(p);
+    while (x > Mp) {
+      x = (x & Mp) + (x >> bp);
+    }
+    return x === Mp ? 0n : x;
+  }
+
+  function isPrimeSmall(n) {
+    if (n < 2n) return false;
+    for (const p of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) {
+      if (n === p) return true;
+      if (n % p === 0n) return false;
+    }
+    let d = n - 1n;
+    let s = 0;
+    while ((d & 1n) === 0n) { d >>= 1n; s++; }
+    const ctx = new MontgomeryCtx(n);
+    const bases = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+    for (const a of bases) {
+      if (a >= n) continue;
+      let x = ctx.pow(a, d);
+      if (x === 1n || x === n - 1n) continue;
+      let composite = true;
+      for (let r = 1; r < s; r++) {
+        x = (x * x) % n;
+        if (x === n - 1n) { composite = false; break; }
+      }
+      if (composite) return false;
+    }
+    return true;
+  }
+
+  function smallSieve(limit) {
+    const isComp = new Uint8Array(limit + 1);
+    const primes = [];
+    for (let i = 2; i <= limit; i++) {
+      if (!isComp[i]) {
+        primes.push(i);
+        for (let j = i * i; j <= limit; j += i) isComp[j] = 1;
+      }
+    }
+    return primes;
+  }
+
+  function runTrialFactoring(pNum, bitLimit) {
+    const t0 = performance.now();
+    const p = BigInt(pNum);
+    const maxQ = 1n << BigInt(bitLimit);
+    const logs = [];
+    let tested = 0;
+    let skippedMod8 = 0;
+    let factorFound = null;
+    let factorK = null;
+
+    for (let k = 1n; ; k++) {
+      const q = 2n * k * p + 1n;
+      if (q >= maxQ) break;
+      const mod8 = q & 7n;
+      if (mod8 !== 1n && mod8 !== 7n) {
+        skippedMod8++;
+        if (logs.length < 18) logs.push("k=" + k + " -> q=" + q + " (q mod 8 = " + mod8 + ") -- SKIPPED by +-1 mod 8 filter");
+        continue;
+      }
+      if (q > 3n && (q % 3n === 0n || (q > 5n && q % 5n === 0n) || (q > 7n && q % 7n === 0n))) {
+        continue;
+      }
+      tested++;
+      const ctx = new MontgomeryCtx(q);
+      const rem = ctx.pow(2n, p);
+      if (logs.length < 28) {
+        logs.push("k=" + k + " -> q=2*" + k + "*" + p + "+1 = " + q + " (mod 8 = " + mod8 + "): 2^" + p + " mod " + q + " = " + rem + (rem === 1n ? " <- FACTOR FOUND!" : ""));
+      }
+      if (rem === 1n) {
+        factorFound = q.toString();
+        factorK = k.toString();
+        break;
+      }
+      if (tested >= 80000) {
+        logs.push("Stopped at 80,000 candidates to keep browser responsive.");
+        break;
+      }
+    }
+    const ms = +(performance.now() - t0).toFixed(2);
+    return { p: pNum, bitLimit, tested, skippedMod8, factorFound, factorK, ms, logs };
+  }
+
+  function runPollardPM1(pNum, B1, B2) {
+    const t0 = performance.now();
+    const Mp = (1n << BigInt(pNum)) - 1n;
+    const ctx = new MontgomeryCtx(Mp);
+    const primes = smallSieve(Math.max(B1, B2));
+    const logs = [];
+
+    let a = ctx.pow(3n, 2n * BigInt(pNum));
+    logs.push("Init: a = 3^(2p) mod M_" + pNum + " (exploiting 2p | q-1 for free)");
+
+    let s1Primes = 0;
+    for (const r of primes) {
+      if (r > B1) break;
+      let pk = r;
+      while (pk * r <= B1) pk *= r;
+      a = ctx.pow(a, BigInt(pk));
+      s1Primes++;
+    }
+    let g = gcdBig(a - 1n, Mp);
+    logs.push("Stage 1 done (B1=" + B1 + ", " + s1Primes + " prime powers). gcd(a - 1, M_" + pNum + ") = " + (g === 1n ? "1 (no factor yet)" : g.toString()));
+
+    let factor = null;
+    let stageFound = null;
+    if (g > 1n && g < Mp) {
+      factor = g.toString();
+      stageFound = "Stage 1";
+    } else if (g === Mp) {
+      logs.push("Trivial gcd = M_p (all prime factors simultaneously B1-smooth; lower B1 to split them).");
+    } else if (B2 > B1) {
+      let prod = 1n;
+      let checkedS2 = 0;
+      for (const s of primes) {
+        if (s <= B1) continue;
+        if (s > B2) break;
+        const b = ctx.pow(a, BigInt(s));
+        prod = (prod * (b - 1n)) % Mp;
+        checkedS2++;
+        if (checkedS2 % 25 === 0) {
+          g = gcdBig(prod, Mp);
+          if (g > 1n && g < Mp) {
+            factor = g.toString();
+            stageFound = "Stage 2 (around prime s <= " + s + ")";
+            logs.push("Stage 2 hit at s <= " + s + ": factor = " + factor);
+            break;
+          }
+        }
+      }
+      if (!factor) {
+        g = gcdBig(prod, Mp);
+        if (g > 1n && g < Mp) {
+          factor = g.toString();
+          stageFound = "Stage 2 (B2=" + B2 + ")";
+          logs.push("Stage 2 hit: factor = " + factor);
+        } else {
+          logs.push("Stage 2 done (" + checkedS2 + " primes in (" + B1 + ", " + B2 + "]): no factor found.");
+        }
+      }
+    }
+    const ms = +(performance.now() - t0).toFixed(2);
+    return { p: pNum, B1, B2, factor, stageFound, trivial: g === Mp, ms, logs };
+  }
+
+  function runLLSequence(pNum) {
+    const t0 = performance.now();
+    const Mp = (1n << BigInt(pNum)) - 1n;
+    const maxValForRatio = Mp < (1n << 52n) ? Number(Mp) : null;
+    const steps = [{ k: 0, s: "4", ratio: maxValForRatio !== null ? 4 / maxValForRatio : 0 }];
+    let s = 4n;
+    for (let k = 1; k <= pNum - 2; k++) {
+      s = modMp(s * s - 2n, pNum, Mp);
+      let ratio;
+      if (maxValForRatio !== null) {
+        ratio = Number(s) / maxValForRatio;
+      } else {
+        const shift = BigInt(pNum - 48);
+        ratio = Number(s >> shift) / Number(Mp >> shift);
+      }
+      steps.push({ k, s: s.toString(), ratio });
+    }
+    const isPrime = s === 0n;
+    const ms = +(performance.now() - t0).toFixed(2);
+    return { p: pNum, Mp: Mp.toString(), isPrime, finalResidue: s.toString(), steps, ms };
+  }
+
+  function runPRP(pNum) {
+    const t0 = performance.now();
+    const Mp = (1n << BigInt(pNum)) - 1n;
+    let x = 3n;
+    const logs = ["Start: x_0 = 3 (mod M_" + pNum + ")"];
+    for (let k = 1; k <= pNum; k++) {
+      x = modMp(x * x, pNum, Mp);
+      if (k <= 8 || k >= pNum - 3) {
+        const s = x.toString();
+        logs.push("k=" + k + ": 3^(2^" + k + ") mod M_" + pNum + " = " + (s.length > 42 ? s.slice(0, 20) + "..." + s.slice(-16) : s));
+      } else if (k === 9) {
+        logs.push("  ... (" + (pNum - 12) + " intermediate squarings) ...");
+      }
+    }
+    const passed = x === 9n;
+    const ms = +(performance.now() - t0).toFixed(2);
+    return { p: pNum, passed, residue: x.toString(), ms, logs };
+  }
+
+  function runGerbiczSim(pNum, errStep) {
+    const t0 = performance.now();
+    const Mp = (1n << BigInt(pNum)) - 1n;
+    const B = Math.max(4, Math.min(8, Math.floor(pNum / 4)));
+    const logs = ["Simulating Base-3 PRP on M_" + pNum + " with block size B = " + B + ", glitch at step " + (errStep >= 0 ? errStep : "NONE")];
+
+    let unguarded = 3n;
+    for (let k = 1; k <= pNum; k++) {
+      unguarded = modMp(unguarded * unguarded, pNum, Mp);
+      if (k === errStep) unguarded ^= 1n;
+    }
+
+    let x = 3n;
+    let u = 1n;
+    let dSaved = 3n;
+    let uSaved = 1n;
+    let caughtAt = null;
+    let glitchInjected = false;
+
+    for (let k = 1; k <= pNum; k++) {
+      x = modMp(x * x, pNum, Mp);
+      if (k === errStep && !glitchInjected) {
+        x ^= 1n;
+        glitchInjected = true;
+        logs.push("Step k=" + k + ": 1-bit FFT/hardware glitch injected into x!");
+      }
+      if (k % B === 0) {
+        let uPow = u;
+        for (let j = 0; j < B; j++) uPow = modMp(uPow * uPow, pNum, Mp);
+        const uNext = modMp(uPow * dSaved, pNum, Mp);
+        let verify = dSaved;
+        for (let j = 0; j < B; j++) verify = modMp(verify * verify, pNum, Mp);
+        if (verify !== x) {
+          caughtAt = k;
+          logs.push("Step k=" + k + " (block boundary): GERBICZ CHECK FAILED! Rolling back to checkpoint k=" + (k - B) + " and replaying block cleanly...");
+          x = dSaved;
+          u = uSaved;
+          for (let r = k - B + 1; r <= k; r++) {
+            x = modMp(x * x, pNum, Mp);
+          }
+          u = uNext;
+          dSaved = x;
+          uSaved = u;
+          logs.push("Block [" + (k - B + 1) + ".." + k + "] replayed & verified clean.");
+        } else {
+          u = uNext;
+          dSaved = x;
+          uSaved = u;
+          logs.push("Step k=" + k + ": Gerbicz block check OK.");
+        }
+      }
+    }
+    const passedClean = x === 9n;
+    const unguardedPassed = unguarded === 9n;
+    const ms = +(performance.now() - t0).toFixed(2);
+    return { p: pNum, errStep, caughtAt, passedClean, unguardedPassed, finalProtected: x.toString(), finalUnguarded: unguarded.toString(), ms, logs };
+  }
+
+  self.onmessage = (e) => {
+    const { id, type, payload } = e.data;
+    try {
+      let result;
+      if (type === "tf") result = runTrialFactoring(payload.p, payload.bitLimit);
+      else if (type === "pm1") result = runPollardPM1(payload.p, payload.B1, payload.B2);
+      else if (type === "ll") result = runLLSequence(payload.p);
+      else if (type === "prp") result = runPRP(payload.p);
+      else if (type === "gerbicz") result = runGerbiczSim(payload.p, payload.errStep);
+      else if (type === "isPrime") result = { p: payload.p, isPrime: isPrimeSmall(BigInt(payload.p)) };
+      else throw new Error("Unknown worker task: " + type);
+      self.postMessage({ id, ok: true, result });
+    } catch (err) {
+      self.postMessage({ id, ok: false, error: String(err) });
+    }
+  };
+}
+
+const mwWorkerBlob = new Blob(["(" + mwWorkerMain.toString() + ")();"], { type: "application/javascript" });
+const mwWorkerUrl = URL.createObjectURL(mwWorkerBlob);
+const mwWorker = new Worker(mwWorkerUrl);
+let mwReqId = 0;
+const mwPending = new Map();
+
+mwWorker.onmessage = (e) => {
+  const { id, ok, result, error } = e.data;
+  const p = mwPending.get(id);
+  if (!p) return;
+  mwPending.delete(id);
+  if (ok) p.resolve(result);
+  else p.reject(new Error(error));
+};
+
+function runWorkerTask(type, payload) {
+  return new Promise((resolve, reject) => {
+    const id = ++mwReqId;
+    mwPending.set(id, { resolve, reject });
+    mwWorker.postMessage({ id, type, payload });
+  });
+}
+
+
+/* MERSENNE WATCH — Core State, Theme, Feed, Pipeline & Candidate Inspector */
+
+const STORAGE_KEY = "mersenne_watch_state_v1";
+const defaultState = {
+  theme: null, // null = dark default (respects light system pref only if user hasn't toggled, or dark default per spec)
+  lastExponent: 11,
+  feedTag: "ALL",
+  pipelineStage: "ALL",
+  pipelineSort: { key: "p", dir: -1 },
+  activeLab: "tf",
+  quizAnswers: {},
+  collapsed: {}
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    return Object.assign(structuredClone(defaultState), JSON.parse(raw));
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+
+let appState = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
+}
+
+// --- Formatting & Number Theory Helpers (main thread light helpers) ---
+function fmtInt(n) { return Number(n).toLocaleString("en-US"); }
+function mersenneDigits(p) { return Math.floor(p * LOG10_2) + 1; }
+function words64(p) { return Math.ceil(p / 64); }
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function smallFactorOfInt(n) {
+  if (n < 2) return null;
+  if (n % 2 === 0) return n === 2 ? null : 2;
+  if (n % 3 === 0) return n === 3 ? null : 3;
+  const limit = Math.min(Math.floor(Math.sqrt(n)), 200000);
+  for (let i = 5; i <= limit; i += 6) {
+    if (n % i === 0) return i;
+    if (n % (i + 2) === 0) return i + 2;
+  }
+  return null;
+}
+
+// --- Theme, Timestamp, Reduced Motion, Collapsible Panels ---
+function applyTheme(theme) {
+  const resolved = theme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "dark" : "dark");
+  // Spec: Dark mode by default with a light toggle; system-preference aware if explicitly chosen or on change
+  const t = theme || "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  const icon = document.getElementById("theme-icon");
+  const label = document.getElementById("theme-label");
+  if (t === "dark") { icon.innerHTML = "&#9728;"; label.textContent = "Light"; }
+  else { icon.innerHTML = "&#9790;"; label.textContent = "Dark"; }
+}
+
+function updateDataAsOf() {
+  const now = new Date();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+  const formatted = now.toLocaleString("en-GB", {
+    year: "numeric", month: "short", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  });
+  document.getElementById("data-as-of").textContent = `Data as of: ${formatted} (${tz})`;
+}
+
+function initReducedMotion() {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const update = () => {
+    const pill = document.getElementById("motion-pill");
+    pill.hidden = !mq.matches;
+  };
+  update();
+  if (mq.addEventListener) mq.addEventListener("change", update);
+}
+
+function initCollapsibles() {
+  document.querySelectorAll("[data-collapse]").forEach(btn => {
+    const targetId = btn.getAttribute("data-collapse");
+    const target = document.getElementById(targetId);
+    if (appState.collapsed[targetId]) {
+      target.classList.add("collapsed");
+      btn.setAttribute("aria-expanded", "false");
+      btn.textContent = "Expand";
+    }
+    btn.addEventListener("click", () => {
+      const isCol = target.classList.toggle("collapsed");
+      btn.setAttribute("aria-expanded", String(!isCol));
+      btn.textContent = isCol ? "Expand" : "Collapse";
+      appState.collapsed[targetId] = isCol;
+      saveState();
+    });
+  });
+}
+
+// --- Inline Term Popover ---
+function initTermPopover() {
+  const pop = document.getElementById("term-popover");
+  const titleEl = document.getElementById("tp-title");
+  const bodyEl = document.getElementById("tp-body");
+  const closeBtn = document.getElementById("tp-close");
+
+  function closePop() { pop.classList.remove("open"); }
+  closeBtn.addEventListener("click", closePop);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
+  document.addEventListener("click", e => {
+    const trigger = e.target.closest(".term-def");
+    if (trigger) {
+      e.preventDefault();
+      const key = trigger.getAttribute("data-term");
+      const entry = GLOSSARY[key];
+      if (!entry) return;
+      titleEl.textContent = entry.title;
+      bodyEl.textContent = entry.body;
+      pop.classList.add("open");
+      const rect = trigger.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - 160, Math.max(12, rect.bottom + 8));
+      const left = Math.min(window.innerWidth - 356, Math.max(12, rect.left));
+      pop.style.top = top + "px";
+      pop.style.left = left + "px";
+      return;
+    }
+    if (!e.target.closest("#term-popover")) closePop();
+  });
+}
+
+// --- SECTION 1: LIVE NEWS & SIGNAL FEED ---
+const feedSourceStatus = {};
+for (const s of FEED_SOURCES) feedSourceStatus[s.id] = { state: "cached", detail: s.expectedCors };
+
+async function probeFeeds() {
+  const netDot = document.getElementById("net-dot");
+  const netLabel = document.getElementById("net-label");
+  const badge = document.getElementById("feed-mode-badge");
+  const online = navigator.onLine !== false;
+
+  if (!online) {
+    netDot.classList.add("offline");
+    netLabel.textContent = "Offline (cached mode)";
+    badge.textContent = `◷ Cached, not live (offline — snapshot ${SNAPSHOT_DATE})`;
+    for (const s of FEED_SOURCES) feedSourceStatus[s.id] = { state: "offline", detail: "Offline — showing cached snapshot" };
+    renderCorsStrip();
+    return;
+  }
+
+  let anyLive = false;
+  await Promise.all(FEED_SOURCES.map(async (src) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    try {
+      const res = await fetch(src.url, { mode: "cors", signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        anyLive = true;
+        feedSourceStatus[src.id] = { state: "live", detail: `Live HTTP ${res.status}` };
+      } else {
+        feedSourceStatus[src.id] = { state: "cached", detail: `HTTP ${res.status} — cached` };
+      }
+    } catch {
+      clearTimeout(timer);
+      feedSourceStatus[src.id] = { state: "cached", detail: src.expectedCors };
+    }
+  }));
+
+  if (anyLive) {
+    netDot.classList.remove("offline");
+    netLabel.textContent = "Online (partial live)";
+    badge.textContent = `◷ Partial live + cached snapshot (${SNAPSHOT_DATE})`;
+  } else {
+    netDot.classList.add("offline");
+    netLabel.textContent = navigator.onLine ? "Online (feeds CORS-blocked)" : "Offline (cached mode)";
+    badge.textContent = `◷ Cached, not live (CORS-blocked / offline — snapshot ${SNAPSHOT_DATE})`;
+  }
+  renderCorsStrip();
+}
+
+function renderCorsStrip() {
+  const el = document.getElementById("cors-strip");
+  el.innerHTML = FEED_SOURCES.map(src => {
+    const st = feedSourceStatus[src.id];
+    const cls = st.state === "live" ? "prov-local" : "prov-cached";
+    const icon = st.state === "live" ? "●" : "◷";
+    return `<span class="prov ${cls}" title="${escapeHtml(st.detail)}">${icon} ${escapeHtml(src.name)}: ${st.state === "live" ? "live" : "cached"}</span>`;
+  }).join("");
+}
+
+function renderFeed() {
+  const grid = document.getElementById("feed-grid");
+  const tag = appState.feedTag || "ALL";
+  const items = tag === "ALL" ? CACHED_FEED_ITEMS : CACHED_FEED_ITEMS.filter(i => i.tag === tag);
+  if (!items.length) {
+    grid.innerHTML = `<div class="callout warn">No feed items match tag "${escapeHtml(tag)}". Click "All" to show all cached items.</div>`;
+    return;
+  }
+  const tagClass = {
+    "DISCOVERY": "b-prime",
+    "RECORD": "b-prp",
+    "FACTOR FOUND": "b-comp",
+    "SOFTWARE RELEASE": "b-info",
+    "PAPER": "b-info",
+    "RUMOR": "b-nf"
+  };
+  grid.innerHTML = items.map(item => {
+    const expBtns = (item.exponents || []).map(p =>
+      `<button class="btn btn-sm" type="button" data-inspect="${p}">Inspect p=${fmtInt(p)}</button>`
+    ).join(" ");
+    return `<article class="feed-card">
+      <div class="feed-meta">
+        <span class="badge ${tagClass[item.tag] || "b-muted"}">${escapeHtml(item.tag)}</span>
+        <strong>${escapeHtml(item.source)}</strong>
+        <span>&bull; ${escapeHtml(item.date)}</span>
+        <span class="prov prov-cached" style="margin-left:auto;">&#9719; cached</span>
+      </div>
+      <h3 class="feed-title">${escapeHtml(item.title)}</h3>
+      <p class="feed-summary">${escapeHtml(item.summary)}</p>
+      <div class="feed-foot">
+        <div>${expBtns}</div>
+        <a class="prov prov-src" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">&#8599; Source</a>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+// --- SECTION 2: CANDIDATE PIPELINE ---
+function renderPipeline() {
+  const tbody = document.getElementById("pipeline-tbody");
+  const stage = appState.pipelineStage || "ALL";
+  const q = (document.getElementById("pipeline-search").value || "").trim().toLowerCase();
+  let rows = PIPELINE_ROWS.map(r => Object.assign({ digits: mersenneDigits(r.p) }, r));
+  if (stage !== "ALL") rows = rows.filter(r => r.stage === stage);
+  if (q) {
+    rows = rows.filter(r =>
+      String(r.p).includes(q) ||
+      r.stageLabel.toLowerCase().includes(q) ||
+      r.status.toLowerCase().includes(q) ||
+      r.hw.toLowerCase().includes(q) ||
+      (r.factor && r.factor.includes(q))
+    );
+  }
+  const { key, dir } = appState.pipelineSort;
+  rows.sort((a, b) => {
+    const va = a[key] ?? "";
+    const vb = b[key] ?? "";
+    if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+    return String(va).localeCompare(String(vb)) * dir;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:18px;">No pipeline rows match the current filter.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr data-row-p="${r.p}" tabindex="0" class="${r.p === appState.lastExponent ? "selected-row" : ""}">
+      <td class="num"><strong>M<sub>${fmtInt(r.p)}</sub></strong></td>
+      <td class="num">${fmtInt(r.digits)}</td>
+      <td>${escapeHtml(r.stageLabel)}</td>
+      <td class="mono" style="font-size:12px;">${escapeHtml(r.bounds)}</td>
+      <td class="num" style="font-size:12px;">${escapeHtml(r.date)}</td>
+      <td style="font-size:12.5px;">${escapeHtml(r.hw)}</td>
+      <td class="num" style="font-size:12px;">${escapeHtml(r.cost)}</td>
+      <td><span class="badge ${r.badge}">${escapeHtml(r.status)}</span></td>
+    </tr>
+  `).join("");
+}
+
+// --- SECTION 3: CANDIDATE INSPECTOR ---
+async function inspectExponent(pRaw, scrollToInspector = false) {
+  const p = Math.floor(Number(pRaw));
+  const out = document.getElementById("inspector-output");
+  if (!Number.isFinite(p) || p < 2 || p > 10000000000) {
+    out.innerHTML = `<div class="callout danger">Please enter an integer exponent p between 2 and 10,000,000,000.</div>`;
+    return;
+  }
+  appState.lastExponent = p;
+  saveState();
+  document.getElementById("inspector-input").value = String(p);
+  renderPipeline();
+
+  if (scrollToInspector) {
+    document.getElementById("sec-inspector").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const digits = mersenneDigits(p);
+  const w64 = words64(p);
+  const mersenneCaUrl = `https://www.mersenne.ca/exponent/${p}`;
+  const mersenneOrgUrl = `https://www.mersenne.org/M${p}`;
+
+  // 1. Check immediately if p is composite!
+  let pFactor = smallFactorOfInt(p);
+  let pIsPrime = pFactor === null;
+  if (pIsPrime && p > 200000) {
+    const res = await runWorkerTask("isPrime", { p });
+    pIsPrime = res.isPrime;
+  }
+
+  if (!pIsPrime) {
+    const factorExplain = pFactor
+      ? `<strong>${fmtInt(p)} = ${fmtInt(pFactor)} &times; ${fmtInt(p / pFactor)}</strong>, so M<sub>${fmtInt(pFactor)}</sub> = 2<sup>${fmtInt(pFactor)}</sup> &minus; 1 = <strong>${pFactor <= 50 ? fmtInt(Math.pow(2, pFactor) - 1) : "2^" + pFactor + "−1"}</strong> divides M<sub>${fmtInt(p)}</sub> algebraically.`
+      : `<strong>${fmtInt(p)}</strong> is composite (failed deterministic Miller&ndash;Rabin primality test), so M<sub>${fmtInt(p)}</sub> is guaranteed composite.`;
+
+    out.innerHTML = `
+      <div class="callout danger" role="status">
+        <span class="badge b-comp">COMPOSITE (STOPPED IMMEDIATELY)</span>
+        <strong style="margin-left:8px;">M<sub>${fmtInt(p)}</sub> cannot be prime because exponent p = ${fmtInt(p)} is composite.</strong>
+        <div style="margin-top:6px;">${factorExplain} <span class="prov prov-local">&#9881; computed locally</span></div>
+      </div>
+      <div class="inspector-grid">
+        <div class="info-box"><h4>Decimal Digits <span class="prov prov-local">&#9881;</span></h4><div class="big-stat">${fmtInt(digits)}</div><div class="kpi-sub">&lfloor;p &middot; log<sub>10</sub>(2)&rfloor; + 1</div></div>
+        <div class="info-box"><h4>64-Bit Words Needed <span class="prov prov-local">&#9881;</span></h4><div class="big-stat">${fmtInt(w64)}</div><div class="kpi-sub">&lceil;p / 64&rceil;</div></div>
+        <div class="info-box"><h4>External Lookups</h4><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"><a class="prov prov-src" href="${mersenneCaUrl}" target="_blank" rel="noopener">&#8599; mersenne.ca/exponent/${p}</a></div></div>
+      </div>
+    `;
+    return;
+  }
+
+  // p is prime! Check known prime table, pipeline snapshot, or run local verification for small p
+  const known = KNOWN_PRIME_MAP.get(p);
+  const pipe = PIPELINE_MAP.get(p);
+
+  let statusBadge = `<span class="badge b-muted">UNKNOWN LOCALLY (p PRIME)</span>`;
+  let headline = `Exponent p = ${fmtInt(p)} is prime. M<sub>${fmtInt(p)}</sub> is a valid Mersenne candidate.`;
+  let calloutClass = "";
+  let stagesHtml = "";
+  let factorHtml = `No factor cached locally. Check <a href="${mersenneCaUrl}" target="_blank" rel="noopener">mersenne.ca/exponent/${p}</a>.`;
+
+  // Exact local verification for small prime p <= 127
+  if (p === 2) {
+    statusBadge = `<span class="badge b-prime">PROVEN PRIME</span>`;
+    headline = `M<sub>2</sub> = 3 is the 1st Mersenne prime (special even-exponent case; LL does not apply to p = 2).`;
+    calloutClass = "ok";
+    factorHtml = "None &mdash; M<sub>2</sub> = 3 is prime.";
+  } else if (p <= 127) {
+    const [tfRes, llRes] = await Promise.all([
+      runWorkerTask("tf", { p, bitLimit: Math.min(20, p) }),
+      runWorkerTask("ll", { p })
+    ]);
+    const mpVal = p <= 40 ? fmtInt(Number((1n << BigInt(p)) - 1n)) : `2^${p} &minus; 1 (${digits} digits)`;
+    if (llRes.isPrime) {
+      statusBadge = `<span class="badge b-prime">PROVEN PRIME</span>`;
+      headline = `M<sub>${p}</sub> = ${mpVal} is a <strong>proven prime</strong> (Lucas&ndash;Lehmer reached s<sub>${p - 2}</sub> &equiv; 0 mod M<sub>${p}</sub>).`;
+      calloutClass = "ok";
+      factorHtml = `None &mdash; M<sub>${p}</sub> is proven prime. <span class="prov prov-local">&#9881; computed locally</span>`;
+    } else {
+      statusBadge = `<span class="badge b-comp">COMPOSITE</span>`;
+      headline = `M<sub>${p}</sub> = ${mpVal} is <strong>composite</strong> (Lucas&ndash;Lehmer ended at s<sub>${p - 2}</sub> &equiv; ${llRes.finalResidue.length > 24 ? llRes.finalResidue.slice(0,20) + "…" : llRes.finalResidue} &ne; 0 mod M<sub>${p}</sub>).`;
+      calloutClass = "danger";
+      if (tfRes.factorFound) {
+        const q = BigInt(tfRes.factorFound);
+        const cofactor = ((1n << BigInt(p)) - 1n) / q;
+        const cofStr = cofactor.toString();
+        factorHtml = `<strong>Factor found: q = ${tfRes.factorFound}</strong> = 2 &middot; ${tfRes.factorK} &middot; ${p} + 1 (found by Trial Factoring in ${tfRes.ms} ms). ${cofStr.length <= 16 ? `M<sub>${p}</sub> = ${tfRes.factorFound} &times; ${cofStr}.` : ""} <span class="prov prov-local">&#9881; computed locally</span>`;
+      } else {
+        factorHtml = `No factor found below 2<sup>${Math.min(20, p)}</sup> by quick local TF, though LL proves M<sub>${p}</sub> composite. Try Pollard P&minus;1 or <a href="${mersenneCaUrl}" target="_blank" rel="noopener">mersenne.ca/exponent/${p}</a>.`;
+      }
+    }
+    stagesHtml = `
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">
+        <li><strong>Trial Factoring (to 2<sup>${Math.min(20,p)}</sup>):</strong> ${tfRes.factorFound ? `Factor <code>${tfRes.factorFound}</code> found (k=${tfRes.factorK})` : `no factor found (${tfRes.tested} candidates tested)`} in ${tfRes.ms} ms <span class="prov prov-local">&#9881;</span></li>
+        <li><strong>Lucas&ndash;Lehmer (exact):</strong> s<sub>${p-2}</sub> &equiv; <code>${llRes.finalResidue.length > 28 ? llRes.finalResidue.slice(0,24) + "…" : llRes.finalResidue}</code> &rarr; <strong>${llRes.isPrime ? "proven prime" : "composite (not prime)"}</strong> in ${llRes.ms} ms <span class="prov prov-local">&#9881;</span></li>
+      </ul>
+    `;
+  } else if (known) {
+    statusBadge = `<span class="badge b-prime">PROVEN PRIME (#${known.rank})</span>`;
+    calloutClass = "ok";
+    headline = `M<sub>${fmtInt(p)}</sub> is the <strong>#${known.rank} known Mersenne prime</strong>, discovered <strong>${escapeHtml(known.date)}</strong> by <strong>${escapeHtml(known.finder)}</strong>.`;
+    factorHtml = `None &mdash; M<sub>${fmtInt(p)}</sub> is a proven prime. <a class="prov prov-src" href="https://www.mersenne.org/primes/" target="_blank" rel="noopener">&#8599; mersenne.org/primes</a>`;
+    stagesHtml = `
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">
+        <li><strong>Discovery / Hardware:</strong> ${escapeHtml(known.hw)} <a class="prov prov-src" href="${p === 136279841 ? "https://www.mersenne.org/primes/?press=M136279841" : "https://www.mersenne.org/primes/"}" target="_blank" rel="noopener">&#8599; mersenne.org</a></li>
+        ${p === 136279841 ? `<li><strong>Verification:</strong> PRP on NVIDIA A100 (11 Oct 2024) &rarr; exact Lucas&ndash;Lehmer proof on NVIDIA H100 (12 Oct 2024) &rarr; announced 21 Oct 2024. Currently provisional #52 (242,342 exponents below remain to be double-checked).</li>` : ""}
+        ${p === 82589933 ? `<li><strong>Verification:</strong> Officially confirmed as the 51st Mersenne prime on 4 Sep 2026 after all exponents below 82,589,933 were verified.</li>` : ""}
+      </ul>
+    `;
+  } else if (pipe) {
+    statusBadge = `<span class="badge ${pipe.badge}">${escapeHtml(pipe.status)}</span>`;
+    calloutClass = pipe.badge === "b-comp" ? "danger" : "warn";
+    headline = `M<sub>${fmtInt(p)}</sub> appears in the 22 Dec 2026 PrimeNet snapshot at stage <strong>${escapeHtml(pipe.stageLabel)}</strong>.`;
+    if (pipe.factor) {
+      factorHtml = `<strong>Factor found: <code>${escapeHtml(pipe.factor)}</code></strong> via ${escapeHtml(pipe.stageLabel)} (${escapeHtml(pipe.bounds)}). <a class="prov prov-src" href="${pipe.sourceUrl}" target="_blank" rel="noopener">&#8599; PrimeNet</a>`;
+    }
+    stagesHtml = `
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">
+        <li><strong>${escapeHtml(pipe.stageLabel)}:</strong> ${escapeHtml(pipe.bounds)} &mdash; ${escapeHtml(pipe.status)} (${escapeHtml(pipe.cost)}, logged ${escapeHtml(pipe.date)} UTC) <span class="prov prov-cached">&#9719; PrimeNet</span></li>
+      </ul>
+    `;
+  } else {
+    stagesHtml = `<p style="margin:6px 0 0;font-size:13px;color:var(--text-muted);">No local result cached for p = ${fmtInt(p)} (too large for instant browser verification). Inspect its status on <a href="${mersenneCaUrl}" target="_blank" rel="noopener">mersenne.ca</a> or <a href="${mersenneOrgUrl}" target="_blank" rel="noopener">mersenne.org</a>.</p>`;
+  }
+
+  // Honest runtime model (NEVER fabricate historical runtimes for known primes like M_136279841!)
+  const fftN = estimateFftLength(p);
+  const flopsPerSq = 5 * fftN * Math.log2(fftN);
+  const totalFlops = flopsPerSq * p;
+  const cpuDays = totalFlops / (80e9 * 86400);  // stated reference: 80 GFLOP/s effective FFT CPU
+  const gpuDays = totalFlops / (1200e9 * 86400); // stated reference: 1200 GFLOP/s effective FFT GPU
+  const fmtDur = (d) => d < 1/1440 ? `${(d * 86400).toFixed(2)} s` : d < 1 ? `${(d * 24).toFixed(2)} hr` : `${d.toFixed(1)} days`;
+
+  const runtimeHtml = (p === 136279841)
+    ? `<div style="font-size:12.5px;color:var(--text-muted);line-height:1.45;">
+        <strong>No single published runtime</strong> (Durant's cloud GPU supercomputer spanned 17 countries over ~1 year of searching; exact per-exponent wall-clock time was not published in the press release).
+        <br><em>Model estimate</em> at stated throughput: ~<strong>${fmtDur(cpuDays)}</strong> @ 80 GFLOP/s CPU or ~<strong>${fmtDur(gpuDays)}</strong> @ 1,200 GFLOP/s GPU.
+        <span class="prov prov-est">&#8776; model estimate</span>
+      </div>`
+    : `<div style="font-size:13px;line-height:1.5;">
+        CPU (80 GFLOP/s FFT): <strong class="num">${fmtDur(cpuDays)}</strong><br>
+        GPU (1,200 GFLOP/s FFT): <strong class="num">${fmtDur(gpuDays)}</strong>
+        <div style="margin-top:4px;"><span class="prov prov-est">&#8776; model estimate</span></div>
+      </div>`;
+
+  out.innerHTML = `
+    <div class="callout ${calloutClass}" role="status">
+      ${statusBadge}
+      <span style="margin-left:8px;">${headline}</span>
+    </div>
+    <div class="inspector-grid">
+      <div class="info-box">
+        <h4>Decimal Digits <span class="prov prov-local">&#9881; computed locally</span></h4>
+        <div class="big-stat">${fmtInt(digits)}</div>
+        <div class="kpi-sub">&lfloor;${fmtInt(p)} &middot; log<sub>10</sub>(2)&rfloor; + 1</div>
+      </div>
+      <div class="info-box">
+        <h4>64-Bit Words Needed <span class="prov prov-local">&#9881; computed locally</span></h4>
+        <div class="big-stat">${fmtInt(w64)}</div>
+        <div class="kpi-sub">&lceil;${fmtInt(p)} / 64&rceil; (~ ${((w64 * 8) / 1048576).toFixed(2)} MB raw integer)</div>
+      </div>
+      <div class="info-box">
+        <h4>Estimated PRP Runtime</h4>
+        ${runtimeHtml}
+      </div>
+    </div>
+    <div class="inspector-grid" style="grid-template-columns:1.2fr 1fr;">
+      <div class="info-box">
+        <h4>Completed Stages &amp; Results</h4>
+        ${stagesHtml}
+      </div>
+      <div class="info-box">
+        <h4>Known Factors &amp; Primary Links</h4>
+        <div style="font-size:13px;line-height:1.5;">${factorHtml}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+          <a class="prov prov-src" href="${mersenneCaUrl}" target="_blank" rel="noopener">&#8599; mersenne.ca/exponent/${p}</a>
+          <a class="prov prov-src" href="${mersenneOrgUrl}" target="_blank" rel="noopener">&#8599; mersenne.org/M${p}</a>
+          ${p <= 127 && p >= 3 ? `<button class="btn btn-sm" type="button" id="insp-open-ll">Step in Lucas&ndash;Lehmer</button>` : ""}
+          <button class="btn btn-sm" type="button" id="insp-open-tf">Run in TF Lab</button>
+          <button class="btn btn-sm" type="button" id="insp-open-calc">Open in Cost Calc</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const openLL = document.getElementById("insp-open-ll");
+  if (openLL) openLL.addEventListener("click", () => {
+    selectLab("ll");
+    document.getElementById("ll-p").value = String(p);
+    loadLLSequence(p);
+    document.getElementById("sec-lab").scrollIntoView({ behavior: "smooth" });
+  });
+  const openTF = document.getElementById("insp-open-tf");
+  if (openTF) openTF.addEventListener("click", () => {
+    selectLab("tf");
+    document.getElementById("tf-p").value = String(p);
+    document.getElementById("sec-lab").scrollIntoView({ behavior: "smooth" });
+  });
+  const openCalc = document.getElementById("insp-open-calc");
+  if (openCalc) openCalc.addEventListener("click", () => {
+    document.getElementById("calc-p").value = String(p);
+    renderCostCalc();
+    document.getElementById("sec-calc").scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+function estimateFftLength(p) {
+  // IBDWT packs ~17-19 bits per IEEE-754 double (keeping max rounding error < 0.4)
+  const bitsPerElement = p > 100000000 ? 16.5 : p > 10000000 ? 17.5 : 18.5;
+  const raw = Math.max(64, Math.ceil(p / bitsPerElement));
+  // Round up to next smooth power-of-2 or 3 * 2^k
+  let k = 1;
+  while (k < raw) k *= 2;
+  const threeQuarter = (k * 3) / 4;
+  return threeQuarter >= raw ? threeQuarter : k;
+}
+
+
+/* MERSENNE WATCH — Algorithm Labs (a-g), Cost Calculator, Timeline, Glossary, Quiz & Init */
+
+// --- Lab Tab Switching ---
+function selectLab(labId) {
+  appState.activeLab = labId;
+  saveState();
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    const active = btn.getAttribute("data-lab") === labId;
+    btn.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll(".lab-panel").forEach(panel => {
+    panel.classList.toggle("active", panel.id === "panel-" + labId);
+  });
+}
+
+// --- (a) Trial Factoring Lab ---
+function renderTfCostChart(activeBits) {
+  const pts = [];
+  for (let b = 10; b <= 24; b += 2) pts.push({ b, ops: Math.pow(2, b - 10) });
+  const maxOps = pts[pts.length - 1].ops;
+  const W = 420, H = 140, pad = 28;
+  const path = pts.map((pt, i) => {
+    const x = pad + (i / (pts.length - 1)) * (W - 2 * pad);
+    const y = H - pad - (Math.log2(pt.ops + 1) / Math.log2(maxOps + 1)) * (H - 2 * pad);
+    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const bars = pts.map((pt, i) => {
+    const x = pad + (i / (pts.length - 1)) * (W - 2 * pad);
+    const h = (pt.ops / maxOps) * (H - 2 * pad);
+    const active = Math.abs(pt.b - activeBits) <= 1;
+    return `<rect x="${(x - 10).toFixed(1)}" y="${(H - pad - h).toFixed(1)}" width="20" height="${Math.max(3, h).toFixed(1)}" rx="3" fill="${active ? "var(--amber)" : "var(--accent)"}" opacity="${active ? "0.95" : "0.45"}" />
+      <text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--mono)">2^${pt.b}</text>`;
+  }).join("");
+  document.getElementById("tf-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Exponential growth of Trial Factoring candidates from 2^10 to 2^24">
+      <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="var(--border-strong)" />
+      ${bars}
+      <text x="${W / 2}" y="14" text-anchor="middle" fill="var(--text-muted)" font-size="11">Relative candidates to test (doubles every +1 bit)</text>
+    </svg>
+  `;
+}
+
+async function handleRunTF() {
+  const p = Math.floor(Number(document.getElementById("tf-p").value));
+  const bits = Math.floor(Number(document.getElementById("tf-bits").value));
+  const statusEl = document.getElementById("tf-status");
+  const logEl = document.getElementById("tf-log");
+  if (!Number.isFinite(p) || p < 3) {
+    statusEl.className = "callout danger";
+    statusEl.textContent = "Enter an odd prime p ≥ 3.";
+    return;
+  }
+  statusEl.className = "callout";
+  statusEl.textContent = `Running Trial Factoring on M_${fmtInt(p)} up to 2^${bits} in Web Worker…`;
+  const res = await runWorkerTask("tf", { p, bitLimit: bits });
+  if (res.factorFound) {
+    statusEl.className = "callout danger";
+    statusEl.innerHTML = `<span class="badge b-comp">FACTOR FOUND (COMPOSITE)</span> M<sub>${fmtInt(p)}</sub> is divisible by <strong>q = ${res.factorFound}</strong> (2 &middot; ${res.factorK} &middot; ${fmtInt(p)} + 1). Tested ${fmtInt(res.tested)} candidates, skipped ${fmtInt(res.skippedMod8)} via &plusmn;1 mod 8 filter in ${res.ms} ms. <span class="prov prov-local">&#9881; computed locally</span>`;
+  } else {
+    statusEl.className = "callout warn";
+    statusEl.innerHTML = `<span class="badge b-nf">NO FACTOR FOUND</span> Tested ${fmtInt(res.tested)} candidates below 2<sup>${bits}</sup> (skipped ${fmtInt(res.skippedMod8)} via &plusmn;1 mod 8 filter) in ${res.ms} ms. <strong>This proves nothing about primality!</strong> <span class="prov prov-local">&#9881; computed locally</span>`;
+  }
+  logEl.textContent = res.logs.join("\n") || "(No candidates below bit limit for this p.)";
+}
+
+// --- (b) Pollard P-1 Lab ---
+function dickmanRhoApprox(u) {
+  if (u <= 1) return 1;
+  if (u <= 2) return 1 - Math.log(u);
+  // Accurate smooth-number approximation for educational GIMPS tradeoff display
+  return Math.pow(u, -u);
+}
+
+function updatePm1Probability() {
+  const p = Math.max(5, Number(document.getElementById("pm1-p").value) || 67);
+  const B1 = Number(document.getElementById("pm1-b1").value);
+  const B2 = Number(document.getElementById("pm1-b2").value);
+  document.getElementById("pm1-b1-val").textContent = fmtInt(B1);
+  document.getElementById("pm1-b2-val").textContent = fmtInt(B2);
+  // Model probability of finding a ~64-bit or ~80-bit unknown factor whose (q-1)/(2p) is (B1, B2)-smooth
+  const targetBits = p <= 127 ? Math.max(16, Math.floor(p * 0.6)) : 78;
+  const remainingLog = Math.max(1, targetBits * Math.log(2) - Math.log(2 * p));
+  const u1 = remainingLog / Math.log(Math.max(3, B1));
+  const pStage1 = Math.min(0.99, Math.max(0.0001, dickmanRhoApprox(u1)));
+  // Stage 2 boosts smoothness probability by allowing 1 prime in (B1, B2]
+  const s2Boost = B2 > B1 ? 1 + Math.log(Math.log(B2) / Math.log(Math.max(3, B1))) * 0.85 : 1;
+  const pTotal = Math.min(0.99, pStage1 * Math.max(1, s2Boost));
+  const estCost = (B1 * 1.44 + Math.max(0, B2 - B1) * 0.12).toFixed(0);
+
+  document.getElementById("pm1-prob-box").innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div>
+        <div class="kpi-label">Stage 1 Smoothness Prob.</div>
+        <div class="big-stat" style="color:var(--accent);">${(pStage1 * 100).toFixed(2)}%</div>
+        <div class="kpi-sub">u = ${u1.toFixed(2)} (for ~${targetBits}-bit factor)</div>
+      </div>
+      <div>
+        <div class="kpi-label">Stage 1 + 2 Combined</div>
+        <div class="big-stat" style="color:var(--green);">${(pTotal * 100).toFixed(2)}%</div>
+        <div class="kpi-sub">Relative cost units: ~${fmtInt(estCost)}</div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:10px 0 0;">
+      GIMPS chooses B1/B2 to maximize <em>(probability of eliminating M<sub>p</sub>) / (compute time)</em>. Raising B2 is cheap per extra prime because Stage 2 uses baby-step giant-step differences.
+    </p>
+  `;
+}
+
+async function handleRunPM1() {
+  const p = Math.floor(Number(document.getElementById("pm1-p").value));
+  const B1 = Math.floor(Number(document.getElementById("pm1-b1").value));
+  const B2 = Math.floor(Number(document.getElementById("pm1-b2").value));
+  const statusEl = document.getElementById("pm1-status");
+  const logEl = document.getElementById("pm1-log");
+  if (p > 127) {
+    if (!confirm(`p = ${p} is larger than 127 and may take several seconds in BigInt. Continue?`)) return;
+  }
+  statusEl.className = "callout";
+  statusEl.textContent = `Running Pollard P−1 on M_${p} (B1=${B1}, B2=${B2}) in Web Worker…`;
+  const res = await runWorkerTask("pm1", { p, B1, B2 });
+  if (res.factor) {
+    statusEl.className = "callout danger";
+    statusEl.innerHTML = `<span class="badge b-comp">FACTOR FOUND (COMPOSITE)</span> <strong>${res.factor}</strong> divides M<sub>${p}</sub> (found in ${res.stageFound}, ${res.ms} ms). <span class="prov prov-local">&#9881; computed locally</span>`;
+  } else {
+    statusEl.className = "callout warn";
+    statusEl.innerHTML = `<span class="badge b-nf">NO FACTOR FOUND</span> ${res.trivial ? "Trivial gcd = M_p (lower B1 to split factors)." : `No smooth factor found for B1=${B1}, B2=${B2} (${res.ms} ms).`} <strong>This proves nothing about primality.</strong> <span class="prov prov-local">&#9881; computed locally</span>`;
+  }
+  logEl.textContent = res.logs.join("\n");
+}
+
+// --- (c) Lucas-Lehmer Stepper Lab ---
+let llData = null;
+let llIndex = 0;
+let llTimer = null;
+
+function stopLLPlay() {
+  if (llTimer) { clearInterval(llTimer); llTimer = null; }
+  document.getElementById("ll-play").textContent = "Play";
+}
+
+async function loadLLSequence(pRaw) {
+  stopLLPlay();
+  const p = Math.floor(Number(pRaw));
+  const statusEl = document.getElementById("ll-status");
+  if (!Number.isFinite(p) || p < 3) {
+    statusEl.className = "callout danger";
+    statusEl.textContent = "Lucas–Lehmer requires an odd prime p ≥ 3 (p = 2 gives M_2 = 3 as a special case).";
+    return;
+  }
+  const fac = smallFactorOfInt(p);
+  if (fac !== null) {
+    statusEl.className = "callout danger";
+    statusEl.innerHTML = `<span class="badge b-comp">INVALID FOR LL</span> Exponent p = ${p} is composite (${fac} &times; ${p / fac}), so M<sub>${p}</sub> is composite without running LL.`;
+    llData = null;
+    return;
+  }
+  if (p > 127) {
+    if (!confirm(`p = ${p} exceeds the interactive default (p ≤ 127). Continue computing the LL sequence?`)) return;
+  }
+  llData = await runWorkerTask("ll", { p });
+  llIndex = 0;
+  renderLLState();
+}
+
+function renderLLState() {
+  if (!llData) return;
+  const maxK = llData.steps.length - 1;
+  const cur = llData.steps[llIndex];
+  const p = llData.p;
+  document.getElementById("ll-counter").textContent = `k = ${cur.k} / ${maxK}`;
+
+  const statusEl = document.getElementById("ll-status");
+  if (llIndex < maxK) {
+    statusEl.className = "callout";
+    statusEl.innerHTML = `Stepping M<sub>${p}</sub> (p−2 = ${maxK} squarings): current residue <code>s<sub>${cur.k}</sub> = ${cur.s.length > 36 ? cur.s.slice(0, 18) + "…" + cur.s.slice(-14) : cur.s}</code> <span class="prov prov-local">&#9881; computed locally</span>`;
+  } else if (llData.isPrime) {
+    statusEl.className = "callout ok";
+    statusEl.innerHTML = `<span class="badge b-prime">PROVEN PRIME</span> Reached <code>s<sub>${maxK}</sub> &equiv; 0 (mod M<sub>${p}</sub>)</code>! By the Lucas&ndash;Lehmer theorem, M<sub>${p}</sub> is deterministically <strong>proven prime</strong>. <span class="prov prov-local">&#9881; computed locally</span>`;
+  } else {
+    statusEl.className = "callout danger";
+    statusEl.innerHTML = `<span class="badge b-comp">COMPOSITE (NOT PRIME)</span> Reached <code>s<sub>${maxK}</sub> &equiv; ${cur.s.length > 32 ? cur.s.slice(0, 16) + "…" + cur.s.slice(-12) : cur.s} &ne; 0 (mod M<sub>${p}</sub>)</code>. M<sub>${p}</sub> is <strong>composite</strong>. <span class="prov prov-local">&#9881; computed locally</span>`;
+  }
+
+  // Render SVG trajectory
+  const W = 440, H = 135, pad = 22;
+  const slice = llData.steps.slice(0, llIndex + 1);
+  const pts = slice.map(st => {
+    const x = pad + (maxK === 0 ? 0 : (st.k / maxK) * (W - 2 * pad));
+    const y = H - pad - Math.max(0, Math.min(1, st.ratio)) * (H - 2 * pad);
+    return { x, y, k: st.k, zero: st.s === "0" };
+  });
+  const poly = pts.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+  const last = pts[pts.length - 1];
+  const color = llIndex === maxK ? (llData.isPrime ? "var(--green)" : "var(--red)") : "var(--accent)";
+  document.getElementById("ll-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucas-Lehmer residue trajectory s_k / M_p">
+      <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="var(--border-strong)" stroke-dasharray="3 3" />
+      <text x="${pad}" y="${H - 6}" fill="var(--text-muted)" font-size="10" font-family="var(--mono)">0 (prime target)</text>
+      <text x="${W - pad}" y="${H - 6}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="var(--mono)">k = ${maxK}</text>
+      ${pts.length > 1 ? `<polyline fill="none" stroke="${color}" stroke-width="2.2" points="${poly}" />` : ""}
+      ${pts.map(pt => `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt === last ? 4.5 : 2.5}" fill="${pt.zero ? "var(--green)" : color}" />`).join("")}
+    </svg>
+  `;
+
+  // Log up to current step
+  const logLines = slice.slice(-14).map(st => `s_${st.k} = ${st.s.length > 52 ? st.s.slice(0, 24) + "…" + st.s.slice(-20) : st.s}`);
+  document.getElementById("ll-log").textContent = logLines.join("\n");
+}
+
+// --- (d) PRP Lab ---
+async function handleRunPRP() {
+  const p = Math.floor(Number(document.getElementById("prp-p").value));
+  const statusEl = document.getElementById("prp-status");
+  const logEl = document.getElementById("prp-log");
+  if (!Number.isFinite(p) || p < 3 || smallFactorOfInt(p) !== null) {
+    statusEl.className = "callout danger";
+    statusEl.textContent = "Enter an odd prime exponent p ≥ 3.";
+    return;
+  }
+  if (p > 127 && !confirm(`p = ${p} exceeds 127. Continue?`)) return;
+  const res = await runWorkerTask("prp", { p });
+  if (res.passed) {
+    statusEl.className = "callout ok";
+    statusEl.innerHTML = `<span class="badge b-prp">PROBABLE PRIME</span> Base-3 Fermat PRP passed (<code>3<sup>2^${p}</sup> &equiv; 9 mod M<sub>${p}</sub></code> in ${res.ms} ms). <strong>Claim: "probable prime"</strong> &mdash; run exact Lucas&ndash;Lehmer to certify as proven prime. <span class="prov prov-local">&#9881; computed locally</span>`;
+  } else {
+    statusEl.className = "callout danger";
+    statusEl.innerHTML = `<span class="badge b-comp">COMPOSITE</span> Base-3 Fermat PRP failed (residue &ne; 9 mod M<sub>${p}</sub> in ${res.ms} ms). M<sub>${p}</sub> is definitely composite. <span class="prov prov-local">&#9881; computed locally</span>`;
+  }
+  logEl.textContent = res.logs.join("\n");
+}
+
+// --- (e) Multiplication & IBDWT Lab ---
+function renderMulLab() {
+  const p = Number(document.getElementById("mul-p").value);
+  document.getElementById("mul-p-val").textContent = fmtInt(p);
+  const words = words64(p);
+  const fftN = estimateFftLength(p);
+  const avgBits = (p / fftN).toFixed(2);
+  const schoolOps = words * words;
+  const karaOps = Math.pow(words, 1.58496);
+  const fftOps = 5 * fftN * Math.log2(fftN);
+  const ramMb = (fftN * 8 * 2) / 1048576; // 2 arrays of doubles
+
+  document.getElementById("mul-breakdown").innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px;">
+      <div><strong>64-bit limbs:</strong> <span class="num">${fmtInt(words)}</span></div>
+      <div><strong>IBDWT FFT length N:</strong> <span class="num">${fmtInt(fftN)}</span> (~ ${avgBits} bits/double)</div>
+      <div><strong>Schoolbook ops/sq:</strong> <span class="num">${schoolOps.toExponential(2)}</span></div>
+      <div><strong>IBDWT FFT FLOPs/sq:</strong> <span class="num">${fftOps.toExponential(2)}</span></div>
+      <div><strong>Speedup over Schoolbook:</strong> <span class="num" style="color:var(--green);">${(schoolOps / fftOps).toExponential(1)}&times;</span></div>
+      <div><strong>FFT Working Set (RAM):</strong> <span class="num">${ramMb.toFixed(1)} MB</span></div>
+    </div>
+  `;
+
+  const bars = [
+    { label: "Schoolbook O(n²)", logv: Math.log10(schoolOps), color: "var(--red)" },
+    { label: "Karatsuba O(n^1.585)", logv: Math.log10(karaOps), color: "var(--amber)" },
+    { label: "IBDWT FFT O(n log n)", logv: Math.log10(fftOps), color: "var(--green)" }
+  ];
+  const maxLog = Math.max(...bars.map(b => b.logv));
+  document.getElementById("mul-chart").innerHTML = `
+    <svg viewBox="0 0 420 115" role="img" aria-label="Log10 operations per squaring comparison">
+      ${bars.map((b, i) => {
+        const y = 14 + i * 32;
+        const w = Math.max(20, (b.logv / maxLog) * 240);
+        return `<text x="6" y="${y + 14}" fill="var(--text-muted)" font-size="11">${b.label}</text>
+          <rect x="145" y="${y + 2}" width="${w.toFixed(1)}" height="16" rx="4" fill="${b.color}" opacity="0.85" />
+          <text x="${(152 + w).toFixed(1)}" y="${y + 14}" fill="var(--text)" font-size="11" font-family="var(--mono)">10^${b.logv.toFixed(1)}</text>`;
+      }).join("")}
+    </svg>
+  `;
+}
+
+// --- (f) Gerbicz Simulator ---
+async function handleGerbicz(withGlitch) {
+  const p = Math.floor(Number(document.getElementById("gb-p").value));
+  const errStep = withGlitch ? Math.floor(Number(document.getElementById("gb-err").value)) : -1;
+  const statusEl = document.getElementById("gb-status");
+  const logEl = document.getElementById("gb-log");
+  if (p < 11 || p > 127) {
+    statusEl.className = "callout danger";
+    statusEl.textContent = "Pick a demo exponent p between 11 and 127.";
+    return;
+  }
+  const res = await runWorkerTask("gerbicz", { p, errStep });
+  if (withGlitch && res.caughtAt !== null) {
+    statusEl.className = "callout ok";
+    statusEl.innerHTML = `<span class="badge b-prime">GLITCH CAUGHT &amp; RECOVERED</span> Gerbicz caught the step-${errStep} bit-flip at block boundary k=${res.caughtAt}, rolled back, and finished with the exact result (<strong>${res.passedClean ? "probable prime" : "composite"}</strong>). Meanwhile, the unguarded run silently produced a corrupted residue! <span class="prov prov-local">&#9881; computed locally</span>`;
+  } else if (withGlitch) {
+    statusEl.className = "callout warn";
+    statusEl.innerHTML = `Glitch injected at step ${errStep} (after final block boundary — in real GIMPS, the final residue is also checked at the end of the run).`;
+  } else {
+    statusEl.className = "callout ok";
+    statusEl.innerHTML = `Clean run completed with all Gerbicz block checks passing (${res.ms} ms). Result: <strong>${res.passedClean ? "probable prime" : "composite"}</strong>. <span class="prov prov-local">&#9881; computed locally</span>`;
+  }
+  logEl.textContent = res.logs.join("\n");
+}
+
+// --- (g) Certification Proof Calculator ---
+function renderCertCalc() {
+  const p = Math.max(1000, Number(document.getElementById("cert-p").value) || 136279841);
+  const s = Number(document.getElementById("cert-s").value);
+  const checkpoints = Math.pow(2, s);
+  document.getElementById("cert-s-val").textContent = `s = ${s} (${checkpoints} checkpoints)`;
+  const rawBytesPerResidue = Math.ceil(p / 8);
+  const proofSizeMb = (rawBytesPerResidue * (s + 1)) / 1048576; // compressed proof tree stores ~s+1 residues!
+  const verifyPct = (100 / checkpoints);
+  document.getElementById("cert-calc").innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
+      <div><strong>Single residue size:</strong> <span class="num">${(rawBytesPerResidue / 1048576).toFixed(2)} MB</span></div>
+      <div><strong>Proof file size (~s+1 residues):</strong> <span class="num" style="color:var(--accent);">${proofSizeMb.toFixed(1)} MB</span></div>
+      <div><strong>Verifier squarings:</strong> <span class="num">${fmtInt(Math.ceil(p / checkpoints))}</span> (out of ${fmtInt(p)})</div>
+      <div><strong>Verification overhead:</strong> <span class="num" style="color:var(--green);">${verifyPct.toFixed(2)}%</span> of original PRP runtime</div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin:8px 0 0;">
+      <span class="prov prov-local">&#9881; computed locally</span> &mdash; That is why GIMPS certified M<sub>169,208,971</sub> in just 5.14 GHz-days instead of re-running a 658+ GHz-day PRP!
+    </p>
+  `;
+}
+
+// --- SECTION 5: COST & COMPLEXITY CALCULATOR ---
+function renderCostCalc() {
+  const p = Math.max(3, Math.floor(Number(document.getElementById("calc-p").value) || 136279841));
+  const gflops = Number(document.getElementById("calc-gflops").value);
+  const watts = Math.max(1, Number(document.getElementById("calc-watts").value) || 350);
+  const rate = Math.max(0.01, Number(document.getElementById("calc-rate").value) || 0.12);
+  document.getElementById("calc-gflops-val").textContent = `${fmtInt(gflops)} GFLOP/s effective FFT`;
+
+  const digits = mersenneDigits(p);
+  const fftN = estimateFftLength(p);
+  const memMb = (fftN * 8 * 2) / 1048576;
+  const asymp = p * Math.log2(p) * Math.log2(Math.max(4, Math.log2(p)));
+  const totalFlops = 5 * fftN * Math.log2(fftN) * p;
+  const seconds = totalFlops / (gflops * 1e9);
+  const days = seconds / 86400;
+  const kwh = (watts / 1000) * (seconds / 3600);
+  const costUsd = kwh * rate;
+
+  // Real-world comparison: naive trial division up to sqrt(M_p) vs age of universe (~4.35e17 s)
+  const log10NaiveSec = (p / 2) * LOG10_2 - 12; // at 10^12 divisions/sec
+  const log10Universe = Math.log10(4.35e17);
+  const realTerms = days < 0.01
+    ? `${(seconds).toFixed(2)} seconds &approx; $${costUsd.toFixed(4)} electricity at $${rate.toFixed(2)}/kWh`
+    : `${days.toFixed(2)} GPU/CPU-days &approx; ${kwh.toFixed(1)} kWh &approx; $${costUsd.toFixed(2)} electricity at $${rate.toFixed(2)}/kWh`;
+  const naiveCompare = log10NaiveSec > log10Universe + 2
+    ? `Naive trial division to &radic;M<sub>p</sub> would take ~10<sup>${Math.round(log10NaiveSec - log10Universe).toLocaleString()}</sup> &times; the age of the universe!`
+    : `Small enough for local factoring.`;
+
+  document.getElementById("calc-output").innerHTML = `
+    <div class="info-box"><h4>Bit Length &amp; Digits <span class="prov prov-local">&#9881;</span></h4><div class="big-stat">${fmtInt(p)} bits</div><div class="kpi-sub">${fmtInt(digits)} decimal digits</div></div>
+    <div class="info-box"><h4>IBDWT FFT Size &amp; RAM <span class="prov prov-local">&#9881;</span></h4><div class="big-stat">N = ${fmtInt(fftN)}</div><div class="kpi-sub">~${memMb.toFixed(1)} MB active FFT arrays</div></div>
+    <div class="info-box"><h4>Operations O(p log p log log p) <span class="prov prov-local">&#9881;</span></h4><div class="big-stat">${totalFlops.toExponential(2)} FLOPs</div><div class="kpi-sub">Asymptotic scale: ${asymp.toExponential(2)}</div></div>
+    <div class="info-box"><h4>Estimated Wall-Clock &amp; Energy <span class="prov prov-est">&#8776;</span></h4><div class="big-stat" style="color:var(--accent);">${days < 1/24 ? (seconds/60).toFixed(1) + " min" : days < 1 ? (days*24).toFixed(1) + " hr" : days.toFixed(1) + " days"}</div><div class="kpi-sub">${realTerms}</div></div>
+    <div class="info-box" style="grid-column:1 / -1;"><h4>In Real Terms</h4><div style="font-size:13.5px;">${realTerms}.<br><span style="color:var(--text-muted);">${naiveCompare}</span></div></div>
+  `;
+}
+
+// --- SECTION 6: HISTORY TIMELINE ---
+function renderTimeline(era = "ALL") {
+  const track = document.getElementById("timeline-track");
+  const items = TIMELINE_ITEMS.filter(item => {
+    if (era === "ALL") return true;
+    if (era === "REFUTED") return item.refuted;
+    return item.era === era;
+  });
+  track.innerHTML = items.map(item => `
+    <article class="tl-card ${item.refuted ? "refuted" : ""}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span class="tl-year">${escapeHtml(item.year)}</span>
+        ${item.refuted ? `<span class="badge b-comp">REFUTED</span>` : `<span class="badge b-muted">${escapeHtml(item.era)}</span>`}
+      </div>
+      <h3 style="margin:0;font-size:14px;line-height:1.35;">${escapeHtml(item.title)}</h3>
+      <p style="margin:0;font-size:12.5px;color:var(--text-muted);line-height:1.45;">${escapeHtml(item.body)}</p>
+      ${item.refuteNote ? `<div style="font-size:12px;color:var(--red);font-weight:600;">${escapeHtml(item.refuteNote)}</div>` : ""}
+      ${item.p ? `<div style="margin-top:auto;padding-top:6px;"><button class="btn btn-sm" type="button" data-inspect="${item.p}">Inspect M<sub>${fmtInt(item.p)}</sub></button></div>` : ""}
+    </article>
+  `).join("");
+}
+
+// --- SECTION 7: GLOSSARY ---
+function renderGlossary(query = "") {
+  const q = query.trim().toLowerCase();
+  const entries = Object.entries(GLOSSARY).filter(([k, v]) =>
+    !q || v.title.toLowerCase().includes(q) || v.body.toLowerCase().includes(q)
+  );
+  document.getElementById("glossary-grid").innerHTML = entries.map(([, v]) => `
+    <div class="info-box">
+      <h4 style="color:var(--accent);text-transform:none;font-size:14px;">${escapeHtml(v.title)}</h4>
+      <p style="margin:0;font-size:13px;color:var(--text-muted);line-height:1.5;">${escapeHtml(v.body)}</p>
+    </div>
+  `).join("") || `<div class="callout warn">No glossary terms match "${escapeHtml(query)}".</div>`;
+}
+
+// --- SECTION 8: QUIZ MODE ---
+function renderQuiz() {
+  const wrap = document.getElementById("quiz-container");
+  let correctCount = 0;
+  let answeredCount = 0;
+  QUIZ_QUESTIONS.forEach((item, idx) => {
+    const pick = appState.quizAnswers[idx];
+    if (pick !== undefined) {
+      answeredCount++;
+      if (pick === item.ans) correctCount++;
+    }
+  });
+  document.getElementById("quiz-score-pill").textContent = `Score: ${correctCount} / ${QUIZ_QUESTIONS.length} (${answeredCount} answered)`;
+
+  wrap.innerHTML = QUIZ_QUESTIONS.map((item, idx) => {
+    const pick = appState.quizAnswers[idx];
+    const answered = pick !== undefined;
+    const isCorrect = pick === item.ans;
+    return `
+      <div class="quiz-q" style="margin-bottom:12px;">
+        <div style="font-weight:700;font-size:14.5px;">Q${idx + 1}. ${escapeHtml(item.q)}</div>
+        <div class="quiz-opts" role="group" aria-label="Options for question ${idx + 1}">
+          ${item.opts.map((opt, oi) => {
+            let cls = "";
+            if (answered) {
+              if (oi === item.ans) cls = "correct";
+              else if (oi === pick) cls = "wrong";
+            }
+            return `<button class="quiz-opt ${cls}" type="button" data-quiz-q="${idx}" data-quiz-opt="${oi}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+          }).join("")}
+        </div>
+        ${answered ? `
+          <div class="callout ${isCorrect ? "ok" : "danger"}" style="margin-top:10px;margin-bottom:0;">
+            <strong>${isCorrect ? "Correct!" : "Not quite — let's re-explain:"}</strong> ${escapeHtml(item.explain)}
+            ${!isCorrect ? `<div style="margin-top:5px;"><em>Why this trips people up:</em> ${escapeHtml(item.wrongExplain)}</div>` : ""}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+// --- GLOBAL EVENT DELEGATION & BOOTSTRAP ---
+function initApp() {
+  applyTheme(appState.theme || "dark");
+  updateDataAsOf();
+  initReducedMotion();
+  initCollapsibles();
+  initTermPopover();
+
+  // Theme toggle
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    appState.theme = next;
+    saveState();
+    applyTheme(next);
+  });
+
+  // Global deep-link inspector buttons
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-inspect]");
+    if (btn) {
+      inspectExponent(btn.getAttribute("data-inspect"), true);
+    }
+  });
+
+  // Feed controls
+  document.getElementById("feed-refresh-btn").addEventListener("click", () => {
+    updateDataAsOf();
+    probeFeeds();
+  });
+  document.querySelectorAll("[data-feed-tag]").forEach(btn => {
+    if (btn.getAttribute("data-feed-tag") === appState.feedTag) btn.classList.add("active");
+    else btn.classList.remove("active");
+    btn.addEventListener("click", () => {
+      appState.feedTag = btn.getAttribute("data-feed-tag");
+      saveState();
+      document.querySelectorAll("[data-feed-tag]").forEach(b => b.classList.toggle("active", b === btn));
+      renderFeed();
+    });
+  });
+
+  // Pipeline controls
+  document.querySelectorAll("[data-stage]").forEach(btn => {
+    if (btn.getAttribute("data-stage") === appState.pipelineStage) btn.classList.add("active");
+    else btn.classList.remove("active");
+    btn.addEventListener("click", () => {
+      appState.pipelineStage = btn.getAttribute("data-stage");
+      saveState();
+      document.querySelectorAll("[data-stage]").forEach(b => b.classList.toggle("active", b === btn));
+      renderPipeline();
+    });
+  });
+  document.getElementById("pipeline-search").addEventListener("input", renderPipeline);
+  document.querySelectorAll("#pipeline-table th[data-sort]").forEach(th => {
+    const doSort = () => {
+      const key = th.getAttribute("data-sort");
+      if (appState.pipelineSort.key === key) appState.pipelineSort.dir *= -1;
+      else appState.pipelineSort = { key, dir: -1 };
+      saveState();
+      renderPipeline();
+    };
+    th.addEventListener("click", doSort);
+    th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doSort(); } });
+  });
+  document.getElementById("pipeline-tbody").addEventListener("click", e => {
+    const tr = e.target.closest("tr[data-row-p]");
+    if (tr) inspectExponent(tr.getAttribute("data-row-p"), true);
+  });
+  document.getElementById("pipeline-tbody").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      const tr = e.target.closest("tr[data-row-p]");
+      if (tr) { e.preventDefault(); inspectExponent(tr.getAttribute("data-row-p"), true); }
+    }
+  });
+
+  // Inspector form
+  document.getElementById("inspector-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    inspectExponent(document.getElementById("inspector-input").value, false);
+  });
+
+  // Lab tabs (click + arrow key navigation)
+  const tabBtns = [...document.querySelectorAll(".tab-btn")];
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => selectLab(btn.getAttribute("data-lab")));
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") { e.preventDefault(); const n = tabBtns[(idx + 1) % tabBtns.length]; n.focus(); selectLab(n.getAttribute("data-lab")); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); const p = tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length]; p.focus(); selectLab(p.getAttribute("data-lab")); }
+    });
+  });
+  selectLab(appState.activeLab || "tf");
+
+  // (a) TF controls
+  const tfBits = document.getElementById("tf-bits");
+  const syncTfBits = () => {
+    const b = Number(tfBits.value);
+    document.getElementById("tf-bits-val").textContent = `${b} bits (q < ${fmtInt(Math.pow(2, b))})`;
+    renderTfCostChart(b);
+  };
+  tfBits.addEventListener("input", syncTfBits);
+  document.getElementById("tf-run").addEventListener("click", handleRunTF);
+  syncTfBits();
+
+  // (b) P-1 controls
+  document.getElementById("pm1-b1").addEventListener("input", updatePm1Probability);
+  document.getElementById("pm1-b2").addEventListener("input", updatePm1Probability);
+  document.getElementById("pm1-p").addEventListener("input", updatePm1Probability);
+  document.getElementById("pm1-run").addEventListener("click", handleRunPM1);
+  document.querySelectorAll("[data-pm1-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("pm1-p").value = btn.getAttribute("data-pm1-preset");
+      updatePm1Probability();
+      handleRunPM1();
+    });
+  });
+  updatePm1Probability();
+
+  // (c) LL controls
+  document.querySelectorAll("[data-ll-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = btn.getAttribute("data-ll-preset");
+      document.getElementById("ll-p").value = p;
+      loadLLSequence(p);
+    });
+  });
+  document.getElementById("ll-p").addEventListener("change", (e) => loadLLSequence(e.target.value));
+  document.getElementById("ll-step").addEventListener("click", () => {
+    if (!llData) return;
+    stopLLPlay();
+    if (llIndex < llData.steps.length - 1) { llIndex++; renderLLState(); }
+  });
+  document.getElementById("ll-ff").addEventListener("click", () => {
+    if (!llData) return;
+    stopLLPlay();
+    llIndex = llData.steps.length - 1;
+    renderLLState();
+  });
+  document.getElementById("ll-reset").addEventListener("click", () => {
+    if (!llData) return;
+    stopLLPlay();
+    llIndex = 0;
+    renderLLState();
+  });
+  document.getElementById("ll-play").addEventListener("click", () => {
+    if (!llData) return;
+    if (llTimer) { stopLLPlay(); return; }
+    if (llIndex >= llData.steps.length - 1) llIndex = 0;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      // Respect prefers-reduced-motion: jump cleanly instead of rapid animation
+      llIndex = llData.steps.length - 1;
+      renderLLState();
+      return;
+    }
+    document.getElementById("ll-play").textContent = "Pause";
+    llTimer = setInterval(() => {
+      if (llIndex < llData.steps.length - 1) { llIndex++; renderLLState(); }
+      else stopLLPlay();
+    }, 320);
+  });
+  loadLLSequence(7);
+
+  // (d) PRP controls
+  document.getElementById("prp-run").addEventListener("click", handleRunPRP);
+  document.querySelectorAll("[data-prp-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("prp-p").value = btn.getAttribute("data-prp-preset");
+      handleRunPRP();
+    });
+  });
+
+  // (e) Mul controls
+  document.getElementById("mul-p").addEventListener("input", renderMulLab);
+  renderMulLab();
+
+  // (f) Gerbicz controls
+  document.getElementById("gb-run").addEventListener("click", () => handleGerbicz(true));
+  document.getElementById("gb-clean").addEventListener("click", () => handleGerbicz(false));
+
+  // (g) Certification controls
+  document.getElementById("cert-p").addEventListener("input", renderCertCalc);
+  document.getElementById("cert-s").addEventListener("input", renderCertCalc);
+  renderCertCalc();
+
+  // Cost calculator controls
+  ["calc-p", "calc-gflops", "calc-watts", "calc-rate"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderCostCalc);
+  });
+  document.querySelectorAll("[data-calc-p]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("calc-p").value = btn.getAttribute("data-calc-p");
+      renderCostCalc();
+    });
+  });
+  renderCostCalc();
+
+  // Timeline controls
+  document.querySelectorAll("[data-era]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-era]").forEach(b => b.classList.toggle("active", b === btn));
+      renderTimeline(btn.getAttribute("data-era"));
+    });
+  });
+  renderTimeline("ALL");
+
+  // Glossary
+  document.getElementById("glossary-search").addEventListener("input", e => renderGlossary(e.target.value));
+  renderGlossary("");
+
+  // Quiz
+  document.getElementById("quiz-container").addEventListener("click", e => {
+    const btn = e.target.closest("[data-quiz-q]");
+    if (!btn) return;
+    const qi = Number(btn.getAttribute("data-quiz-q"));
+    const oi = Number(btn.getAttribute("data-quiz-opt"));
+    appState.quizAnswers[qi] = oi;
+    saveState();
+    renderQuiz();
+  });
+  document.getElementById("quiz-reset").addEventListener("click", () => {
+    appState.quizAnswers = {};
+    saveState();
+    renderQuiz();
+  });
+  renderQuiz();
+
+  // Initial renders & network probe
+  renderCorsStrip();
+  renderFeed();
+  renderPipeline();
+  inspectExponent(appState.lastExponent || 11, false);
+  probeFeeds();
+  window.addEventListener("online", probeFeeds);
+  window.addEventListener("offline", probeFeeds);
+}
+
+document.addEventListener("DOMContentLoaded", initApp);
+
+  </script>
+</body>
+</html>

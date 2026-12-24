@@ -4,7 +4,8 @@ Material from the "Mersenne primes" assistant's work with Goh Han in the Grok Bo
 
 ## Contents
 
-- `page/mersenne-watch.html`: the standalone MERSENNE WATCH dashboard, a single HTML file. Open it in a browser. This version predates section 9.
+- `page/mersenne-watch-current.html`: the standalone MERSENNE WATCH dashboard with section 9, matching the current in-app page. Open it in a browser; it works offline.
+- `page/mersenne-watch.html`: the earlier standalone dashboard, from before section 9 was added.
 - `page/mersenne-watch.canvas.tsx`: the source of the current MERSENNE WATCH page shown inside the Grok Bot app, including section 9, "Smallest Divisors of 2^p - 1 for the First Primes p". It uses the app's `grok/canvas` components, so it does not run as a standalone web page.
 - `page/README.md` and `page/screenshot-*.png`: the notes and screenshots for the standalone dashboard.
 - `discussion.md`: the conversation, from the dashboard brief through the questions about smallest divisors, the special number field sieve, AI and factoring, stating a candidate by one of its divisors, and the RTX 4090 timing estimate.

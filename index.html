@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MERSENNE WATCH — Computational Number Theory &amp; GIMPS Observatory</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M<sub>p</sub></div>
+        <div>
+          <div class="brand-title">MERSENNE WATCH</div>
+          <div class="brand-sub">2<sup>p</sup> &minus; 1 Primality &amp; GIMPS Observatory</div>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="status-pill" id="data-as-of" aria-live="polite">Data as of: loading&hellip;</span>
+        <span class="status-pill" id="net-status"><span class="dot" id="net-dot"></span><span id="net-label">Checking network</span></span>
+        <span class="status-pill" id="motion-pill" hidden>Reduced motion</span>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+          <span id="theme-icon" aria-hidden="true">&#9728;</span>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="top-nav" aria-label="Primary dashboard sections">
+      <a href="#sec-feed">1. Live Feed</a>
+      <a href="#sec-pipeline">2. Pipeline</a>
+      <a href="#sec-inspector">3. Inspector</a>
+      <a href="#sec-lab">4. Algorithm Lab</a>
+      <a href="#sec-calc">5. Cost Calculator</a>
+      <a href="#sec-history">6. Timeline</a>
+      <a href="#sec-glossary">7. Glossary &amp; Proofs</a>
+      <a href="#sec-quiz">8. Quiz</a>
+      <a href="#sec-smallest">9. Smallest Divisors</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Hero KPI Strip -->
+    <section aria-label="Key Mersenne Prime Metrics">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Known Mersenne Primes</div>
+          <div class="kpi-val">52</div>
+          <div class="kpi-sub">
+            Largest: <button class="btn btn-sm" type="button" data-inspect="136279841" style="padding:1px 6px;">M<sub>136,279,841</sub></button>
+            (41,024,320 digits) &mdash; Luke Durant, 12 Oct 2024 (NVIDIA GPU).
+            <a class="prov prov-src" href="https://www.mersenne.org/primes/?press=M136279841" target="_blank" rel="noopener">&#8599; mersenne.org</a>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">EFF Cooperative Computing Awards</div>
+          <div class="kpi-val" style="color:var(--amber);">$150k / $250k</div>
+          <div class="kpi-sub">
+            <strong>UNCLAIMED:</strong> $150,000 for 100M-digit prime; $250,000 for 1B-digit prime. Current record is <strong>41.0%</strong> of the 100M target.
+            <div class="eff-bar-wrap" role="progressbar" aria-valuenow="41" aria-valuemin="0" aria-valuemax="100" aria-label="Progress toward 100 million digit EFF prize">
+              <div class="eff-bar"></div>
+            </div>
+            <a class="prov prov-src" href="https://www.eff.org/awards/coop" target="_blank" rel="noopener">&#8599; eff.org</a>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">GIMPS Verification Frontier</div>
+          <div class="kpi-val" style="font-size:20px;">p &lt; 84,339,187</div>
+          <div class="kpi-sub">
+            All exponents below <strong>84,339,187</strong> verified; all below <strong>143,192,669</strong> tested once.
+            <button class="btn btn-sm" type="button" data-inspect="82589933" style="padding:1px 6px;">M<sub>82,589,933</sub></button> confirmed 51st (4 Sep 2026).
+            <a class="prov prov-src" href="https://www.mersenne.org/report_milestones/" target="_blank" rel="noopener">&#8599; mersenne.org</a>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Network &amp; Factor Frontier</div>
+          <div class="kpi-val" style="font-size:20px;">17.65 PFLOP/s</div>
+          <div class="kpi-sub">
+            17,653,146 GFLOP/s across 3,258,265 CPUs &amp; GPUs; ~1.1M+ known Mersenne factors catalogued.
+            <a class="prov prov-src" href="https://www.mersenne.org/" target="_blank" rel="noopener">&#8599; mersenne.org</a>
+            <a class="prov prov-src" href="https://www.mersenne.ca/" target="_blank" rel="noopener">&#8599; mersenne.ca</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-bar" aria-label="Provenance and mathematical precision legend">
+        <span><strong>Provenance key:</strong></span>
+        <span class="prov prov-src">&#8599; primary source link</span>
+        <span class="prov prov-local">&#9881; computed locally</span>
+        <span class="prov prov-cached">&#9719; cached snapshot (22 Dec 2026)</span>
+        <span class="prov prov-est">&#8776; model estimate</span>
+        <span style="margin-left:auto;">GIMPS searches <button class="term-def" type="button" data-term="mersenne-number">Mersenne numbers</button> specifically &mdash; not all primes &mdash; because 2<sup>p</sup>&minus;1 admits a fast exact primality test.</span>
+      </div>
+    </section>
+
+    <!-- SECTION 1: LIVE NEWS & SIGNAL FEED -->
+    <section class="section" id="sec-feed" aria-labelledby="h-feed">
+      <div class="section-head">
+        <h2 id="h-feed"><span class="sec-num">01</span> Live News &amp; Signal Feed</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="prov prov-cached" id="feed-mode-badge">&#9719; Cached snapshot (22 Dec 2026)</span>
+          <button class="btn btn-sm" id="feed-refresh-btn" type="button">Refresh Feeds</button>
+          <button class="btn btn-sm" type="button" data-collapse="body-feed" aria-expanded="true" aria-controls="body-feed">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-feed">
+        <div class="cors-strip" id="cors-strip" aria-label="Per-source fetch status"></div>
+        <div class="controls-row" role="group" aria-label="Filter feed by tag">
+          <button class="btn btn-sm active" type="button" data-feed-tag="ALL">All</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="DISCOVERY">Discovery</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="RECORD">Record</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="FACTOR FOUND">Factor Found</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="SOFTWARE RELEASE">Software Release</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="PAPER">Paper</button>
+          <button class="btn btn-sm" type="button" data-feed-tag="RUMOR">Rumor</button>
+        </div>
+        <div class="feed-grid" id="feed-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CANDIDATE PIPELINE -->
+    <section class="section" id="sec-pipeline" aria-labelledby="h-pipeline">
+      <div class="section-head">
+        <h2 id="h-pipeline"><span class="sec-num">02</span> Candidate Pipeline</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a class="prov prov-src" href="https://www.mersenne.org/various/math.php" target="_blank" rel="noopener">&#8599; mersenne.org/math.php</a>
+          <a class="prov prov-src" href="https://www.mersenne.org/various/works.php" target="_blank" rel="noopener">&#8599; mersenne.org/works.php</a>
+          <span class="prov prov-cached">&#9719; PrimeNet snapshot 22 Dec 2026</span>
+          <button class="btn btn-sm" type="button" data-collapse="body-pipeline" aria-expanded="true" aria-controls="body-pipeline">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-pipeline">
+        <p style="margin-top:0;font-size:13.5px;color:var(--text-muted);">
+          Real exponents pass through four ordered stages:
+          <strong>1. <button class="term-def" type="button" data-term="trial-factoring">Trial Factoring</button></strong> &rarr;
+          <strong>2. <button class="term-def" type="button" data-term="pollard-p1">Pollard P&minus;1</button></strong> &rarr;
+          <strong>3. <button class="term-def" type="button" data-term="prp">PRP</button> / <button class="term-def" type="button" data-term="lucas-lehmer">LL</button> First-Time Test</strong> &rarr;
+          <strong>4. <button class="term-def" type="button" data-term="prp-proof">Certification</button> / Double-Check</strong>.
+          Click any row to open it in the Candidate Inspector.
+        </p>
+        <div class="controls-row">
+          <button class="btn btn-sm active" type="button" data-stage="ALL">All Stages</button>
+          <button class="btn btn-sm" type="button" data-stage="TF">Trial Factoring</button>
+          <button class="btn btn-sm" type="button" data-stage="PM1">P&minus;1</button>
+          <button class="btn btn-sm" type="button" data-stage="PRP">PRP / LL First-Time</button>
+          <button class="btn btn-sm" type="button" data-stage="CERT">Certification / Double-Check</button>
+          <label class="filter-toggle" for="pipeline-composite-only">
+            <input type="checkbox" id="pipeline-composite-only">
+            Strictly composite only
+          </label>
+          <span class="row-count" id="pipeline-row-count" aria-live="polite">13 of 13 shown</span>
+          <input type="text" id="pipeline-search" placeholder="Filter by exponent or result..." aria-label="Filter pipeline table" style="margin-left:auto;min-width:190px;">
+        </div>
+        <div class="table-wrap">
+          <table id="pipeline-table">
+            <thead>
+              <tr>
+                <th data-sort="p" tabindex="0" aria-sort="none">Exponent p</th>
+                <th data-sort="digits" tabindex="0" aria-sort="none">Digits <span class="prov prov-local">&#9881;</span></th>
+                <th data-sort="stage" tabindex="0" aria-sort="none">Stage</th>
+                <th data-sort="bounds" tabindex="0" aria-sort="none">Bit Level / B1&ndash;B2</th>
+                <th data-sort="date" tabindex="0" aria-sort="none">Logged (UTC)</th>
+                <th data-sort="hw" tabindex="0" aria-sort="none">Hardware / Source</th>
+                <th data-sort="cost" tabindex="0" aria-sort="none">GHz-days / ETA</th>
+                <th data-sort="status" tabindex="0" aria-sort="none">Status</th>
+              </tr>
+            </thead>
+            <tbody id="pipeline-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CANDIDATE INSPECTOR -->
+    <section class="section" id="sec-inspector" aria-labelledby="h-inspector">
+      <div class="section-head">
+        <h2 id="h-inspector"><span class="sec-num">03</span> Candidate Inspector</h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-inspector" aria-expanded="true" aria-controls="body-inspector">Collapse</button>
+      </div>
+      <div class="section-body" id="body-inspector">
+        <form id="inspector-form" class="controls-row" onsubmit="return false;">
+          <label for="inspector-input">Inspect exponent p:</label>
+          <input type="number" id="inspector-input" min="2" max="10000000000" step="1" value="11" style="width:155px;" aria-label="Exponent p">
+          <button class="btn btn-primary" id="inspector-go" type="submit">Inspect M<sub>p</sub></button>
+          <span style="font-size:12px;color:var(--text-muted);">Presets:</span>
+          <button class="btn btn-sm" type="button" data-inspect="7">p=7 (prime)</button>
+          <button class="btn btn-sm" type="button" data-inspect="11">p=11 (composite)</button>
+          <button class="btn btn-sm" type="button" data-inspect="15">p=15 (comp. exp)</button>
+          <button class="btn btn-sm" type="button" data-inspect="23">p=23</button>
+          <button class="btn btn-sm" type="button" data-inspect="127">p=127</button>
+          <button class="btn btn-sm" type="button" data-inspect="82589933">M<sub>82,589,933</sub></button>
+          <button class="btn btn-sm" type="button" data-inspect="136279841">M<sub>136,279,841</sub></button>
+        </form>
+        <div id="inspector-output" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ALGORITHM LAB -->
+    <section class="section" id="sec-lab" aria-labelledby="h-lab">
+      <div class="section-head">
+        <h2 id="h-lab"><span class="sec-num">04</span> Algorithm Lab <span class="prov prov-local">&#9881; Web Worker + BigInt Montgomery</span></h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-lab" aria-expanded="true" aria-controls="body-lab">Collapse</button>
+      </div>
+      <div class="section-body" id="body-lab">
+        <div class="tablist" role="tablist" aria-label="Mersenne primality algorithms">
+          <button class="tab-btn" role="tab" id="tab-tf" aria-selected="true" aria-controls="panel-tf" data-lab="tf" type="button">(a) Trial Factoring</button>
+          <button class="tab-btn" role="tab" id="tab-pm1" aria-selected="false" aria-controls="panel-pm1" data-lab="pm1" type="button">(b) Pollard P&minus;1</button>
+          <button class="tab-btn" role="tab" id="tab-ll" aria-selected="false" aria-controls="panel-ll" data-lab="ll" type="button">(c) Lucas&ndash;Lehmer</button>
+          <button class="tab-btn" role="tab" id="tab-prp" aria-selected="false" aria-controls="panel-prp" data-lab="prp" type="button">(d) PRP Test</button>
+          <button class="tab-btn" role="tab" id="tab-mul" aria-selected="false" aria-controls="panel-mul" data-lab="mul" type="button">(e) Multiplication &amp; IBDWT</button>
+          <button class="tab-btn" role="tab" id="tab-gerbicz" aria-selected="false" aria-controls="panel-gerbicz" data-lab="gerbicz" type="button">(f) Gerbicz Error Check</button>
+          <button class="tab-btn" role="tab" id="tab-cert" aria-selected="false" aria-controls="panel-cert" data-lab="cert" type="button">(g) Certification</button>
+        </div>
+
+        <!-- (a) Trial Factoring -->
+        <div class="lab-panel active" id="panel-tf" role="tabpanel" aria-labelledby="tab-tf">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Trial Factoring (TF)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Before spending days on a full primality test, GIMPS tests whether M<sub>p</sub> = 2<sup>p</sup> &minus; 1 has any small prime factor q. Because any factor of M<sub>p</sub> (for prime p) must have the form <code>q = 2kp + 1</code> and satisfy <code>q &equiv; &plusmn;1 (mod 8)</code>, the search space shrinks by a factor of ~4p.
+              </p>
+              <div class="formula-box">q = 2kp + 1, &nbsp; q &equiv; 1 or 7 (mod 8), &nbsp; test: 2<sup>p</sup> &equiv; 1 (mod q) via <button class="term-def" type="button" data-term="montgomery">Montgomery reduction</button></div>
+              <div class="controls-row">
+                <label for="tf-p">p:</label>
+                <input type="number" id="tf-p" value="11" min="3" max="100000000" style="width:110px;">
+                <label for="tf-bits">Bit limit (2<sup>b</sup>):</label>
+                <input type="range" id="tf-bits" min="6" max="24" value="16">
+                <span class="num" id="tf-bits-val">16 bits (q &lt; 65,536)</span>
+                <button class="btn btn-primary btn-sm" id="tf-run" type="button">Run TF</button>
+              </div>
+              <div id="tf-status" class="callout" style="margin-top:6px;">Ready. Try p = 11 (finds q = 23 at k = 1), p = 23 (finds q = 47 at k = 1), or p = 29 (finds q = 233 at k = 4).</div>
+              <div class="log-box" id="tf-log" aria-label="Trial factoring execution log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">8-Residue-Class Prefilter &amp; True Cost Curve <span class="prov prov-local">&#9881; computed locally</span></h4>
+              <p style="font-size:12.5px;color:var(--text-muted);">
+                Each additional bit doubles the candidate count (O(2<sup>b</sup> / p)). GIMPS stops TF once the expected cost per eliminated candidate exceeds the cost of a PRP test (typically ~2<sup>74</sup>&ndash;2<sup>80</sup> for current frontier exponents).
+              </p>
+              <div class="chart-box" id="tf-chart" aria-label="Trial factoring exponential cost curve"></div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Trial factoring can <em>only</em> prove compositeness. Reaching bit level 2<sup>76</sup> with <strong>"no factor found"</strong> proves <em>nothing</em> about primality &mdash; M<sub>p</sub> could still be the product of two 80-bit or million-digit factors.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (b) Pollard P-1 -->
+        <div class="lab-panel" id="panel-pm1" role="tabpanel" aria-labelledby="tab-pm1">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Pollard P&minus;1 Factoring</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Finds a factor q of M<sub>p</sub> even when q is huge (e.g., 100+ bits!), provided <code>q &minus; 1</code> is <button class="term-def" type="button" data-term="smooth-number">B1-smooth</button> (all prime factors of q&minus;1 are &le; B1, with at most one large prime factor in (B1, B2] for Stage 2). Since q&minus;1 = 2kp, the factor 2p is already known for free!
+              </p>
+              <div class="formula-box">Stage 1: E = 2p &middot; &prod; r<sup>&lfloor;log<sub>r</sub> B1&rfloor;</sup>, &nbsp; g = gcd(3<sup>E</sup> &minus; 1 mod M<sub>p</sub>, M<sub>p</sub>) &nbsp;|&nbsp; Stage 2: primes s &in; (B1, B2]</div>
+              <div class="controls-row">
+                <label for="pm1-p">p:</label>
+                <input type="number" id="pm1-p" value="67" min="5" max="127" style="width:90px;">
+                <button class="btn btn-sm" type="button" data-pm1-preset="23">p=23</button>
+                <button class="btn btn-sm" type="button" data-pm1-preset="37">p=37</button>
+                <button class="btn btn-sm" type="button" data-pm1-preset="67">p=67 (Cole)</button>
+                <button class="btn btn-primary btn-sm" id="pm1-run" type="button">Run P&minus;1</button>
+              </div>
+              <div class="controls-row">
+                <label for="pm1-b1">B1:</label>
+                <input type="range" id="pm1-b1" min="10" max="2000" step="10" value="100">
+                <span class="num" id="pm1-b1-val">100</span>
+                <label for="pm1-b2">B2:</label>
+                <input type="range" id="pm1-b2" min="100" max="10000" step="100" value="3000">
+                <span class="num" id="pm1-b2-val">3,000</span>
+              </div>
+              <div id="pm1-status" class="callout">Adjust B1/B2 and run P&minus;1. Example: for M<sub>67</sub> = 193,707,721 &times; 761,838,257,287, notice 193,707,721 &minus; 1 = 2<sup>3</sup> &middot; 3<sup>3</sup> &middot; 5 &middot; 67 &middot; 2,677 (caught in Stage 2 whenever B1 &ge; 67 and B2 &ge; 2,677!).</div>
+              <div class="log-box" id="pm1-log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Smoothness Probability &amp; GIMPS Tradeoff <span class="prov prov-est">&#8776; Dickman &rho;(u) model</span></h4>
+              <div class="info-box" id="pm1-prob-box"></div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> If every prime factor q of M<sub>p</sub> has at least two prime factors of q&minus;1 larger than B1 (or one larger than B2), P&minus;1 returns gcd = 1 (<strong>"no factor found"</strong>). It can also fail trivially if gcd = M<sub>p</sub> (both factors smooth simultaneously). Like TF, P&minus;1 never proves primality.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (c) Lucas-Lehmer -->
+        <div class="lab-panel" id="panel-ll" role="tabpanel" aria-labelledby="tab-ll">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Lucas&ndash;Lehmer Test (Deterministic / Exact)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> For an odd prime p, the Lucas&ndash;Lehmer (LL) test is a <strong>deterministic, exact</strong> primality test for M<sub>p</sub> = 2<sup>p</sup> &minus; 1. It performs only p&minus;2 modular squarings.
+              </p>
+              <div class="formula-box">s<sub>0</sub> = 4, &nbsp; s<sub>k+1</sub> = (s<sub>k</sub><sup>2</sup> &minus; 2) mod M<sub>p</sub>; &nbsp; M<sub>p</sub> is <strong>proven prime</strong> &hArr; s<sub>p&minus;2</sub> &equiv; 0 (mod M<sub>p</sub>)</div>
+              <div class="controls-row">
+                <label for="ll-p">Odd prime p:</label>
+                <input type="number" id="ll-p" value="7" min="3" max="521" style="width:90px;">
+                <button class="btn btn-sm" type="button" data-ll-preset="5">5</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="7">7 (prime)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="11">11 (comp.)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="13">13</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="23">23 (comp.)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="29">29 (comp.)</button>
+                <button class="btn btn-sm" type="button" data-ll-preset="31">31</button>
+              </div>
+              <div class="controls-row">
+                <button class="btn btn-primary btn-sm" id="ll-step" type="button">Step (+1)</button>
+                <button class="btn btn-sm" id="ll-play" type="button">Play</button>
+                <button class="btn btn-sm" id="ll-ff" type="button">Fast-Forward</button>
+                <button class="btn btn-sm" id="ll-reset" type="button">Reset</button>
+                <span class="num" id="ll-counter" style="margin-left:auto;font-size:13px;">k = 0 / 5</span>
+              </div>
+              <div id="ll-status" class="callout"></div>
+              <div class="chart-box" id="ll-chart" aria-label="Lucas-Lehmer residue trajectory"></div>
+              <div class="log-box" id="ll-log" style="margin-top:8px;"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Proof Sketch: Why LL Is Exact</h4>
+              <div class="info-box" style="font-size:13px;line-height:1.55;">
+                <p style="margin-top:0;">Work in the quadratic ring <strong>&#8484;[&radic;3]</strong> with &omega; = 2 + &radic;3 and &omega;&#772; = 2 &minus; &radic;3 (so &omega;&omega;&#772; = 1 and &omega; + &omega;&#772; = 4). Define the Lucas sequence V<sub>n</sub> = &omega;<sup>n</sup> + &omega;&#772;<sup>n</sup>. By induction:</p>
+                <div class="formula-box" style="font-size:12.5px;">s<sub>k</sub> = V<sub>2<sup>k</sup></sub> = &omega;<sup>2<sup>k</sup></sup> + &omega;&#772;<sup>2<sup>k</sup></sup></div>
+                <p><strong>Sufficiency (s<sub>p&minus;2</sub> &equiv; 0 &rArr; M<sub>p</sub> prime):</strong> If M<sub>p</sub> | s<sub>p&minus;2</sub>, then for any prime factor q | M<sub>p</sub>, &omega;<sup>2<sup>p&minus;2</sup></sup> + &omega;&#772;<sup>2<sup>p&minus;2</sup></sup> &equiv; 0 (mod q), so &omega;<sup>2<sup>p&minus;1</sup></sup> &equiv; &minus;1 and &omega;<sup>2<sup>p</sup></sup> &equiv; 1 in &#8484;[&radic;3]/(q). Thus the multiplicative order of &omega; is exactly 2<sup>p</sup>. Since |(&#8484;[&radic;3]/(q))<sup>&times;</sup>| &le; q<sup>2</sup> &minus; 1, we get 2<sup>p</sup> &le; q<sup>2</sup> &minus; 1 &rArr; q &gt; &radic;M<sub>p</sub>, forcing M<sub>p</sub> to be prime!</p>
+                <p style="margin-bottom:0;"><strong>Necessity (M<sub>p</sub> prime &rArr; s<sub>p&minus;2</sub> &equiv; 0):</strong> When M<sub>p</sub> is prime and p &ge; 3 is odd, M<sub>p</sub> &equiv; 7 (mod 8) and M<sub>p</sub> &equiv; 1 (mod 3), giving Legendre symbols (2/M<sub>p</sub>) = +1 and (3/M<sub>p</sub>) = &minus;1. Using the Frobenius automorphism in &#120125;<sub>M<sub>p</sub><sup>2</sup></sub>, &omega;<sup>(M<sub>p</sub>+1)/2</sup> = &minus;1, hence s<sub>p&minus;2</sub> &equiv; 0 (mod M<sub>p</sub>).</p>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> (1) Invalid for p = 2 (M<sub>2</sub> = 3 is prime, yet s<sub>0</sub> = 4 &equiv; 1 &ne; 0 mod 3) and composite p. (2) A single unrecovered hardware/FFT bit-flip destroys the entire sequence with no way to verify mid-run &mdash; which is why GIMPS moved first-time testing to PRP + Gerbicz.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (d) PRP Test -->
+        <div class="lab-panel" id="panel-prp" role="tabpanel" aria-labelledby="tab-prp">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Base-3 Fermat PRP Test (GIMPS First-Time Standard)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> GIMPS now uses a base-3 Fermat Probable Prime (PRP) test &mdash; specifically checking <code>3<sup>(M<sub>p</sub>&minus;1)/2</sup> &equiv; &minus;1</code> or <code>3<sup>2<sup>p&minus;1</sup></sup> &equiv; 9 (mod M<sub>p</sub>)</code> (optionally paired with a Lucas-sequence check, as in Baillie&ndash;PSW). Because it is pure modular squaring with a fixed base, it supports the <strong>Gerbicz error check</strong> and <strong>PRP proof files</strong>, making it both cheaper and far more error-resilient than LL for first-time sweeps.
+              </p>
+              <div class="formula-box">Fermat PRP (base 3): &nbsp; 3<sup>M<sub>p</sub>&minus;1</sup> &equiv; 1 (mod M<sub>p</sub>) &nbsp;&hArr;&nbsp; squaring p times from 3 gives 3<sup>2<sup>p</sup></sup> &equiv; 9 (mod M<sub>p</sub>)</div>
+              <div class="controls-row">
+                <label for="prp-p">Odd prime p:</label>
+                <input type="number" id="prp-p" value="11" min="3" max="127" style="width:90px;">
+                <button class="btn btn-sm" type="button" data-prp-preset="7">p=7</button>
+                <button class="btn btn-sm" type="button" data-prp-preset="11">p=11</button>
+                <button class="btn btn-sm" type="button" data-prp-preset="23">p=23</button>
+                <button class="btn btn-sm" type="button" data-prp-preset="31">p=31</button>
+                <button class="btn btn-primary btn-sm" id="prp-run" type="button">Run Base-3 PRP</button>
+              </div>
+              <div id="prp-status" class="callout">Run Base-3 PRP to compare its output against Lucas&ndash;Lehmer.</div>
+              <div class="log-box" id="prp-log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">LL vs. PRP: Why GIMPS Switched</h4>
+              <div class="info-box" style="font-size:13px;">
+                <ul style="margin:0;padding-left:18px;line-height:1.6;">
+                  <li><strong>Cost:</strong> Both need ~p modular squarings, but PRP + proof eliminates the need for a full second double-check run (saving ~50% of global compute!).</li>
+                  <li><strong>Error immunity:</strong> PRP supports the Gerbicz check (nearly zero overhead) to catch hardware/FFT glitches immediately.</li>
+                  <li><strong>Honest claim:</strong> A passing PRP test only lets you claim <strong>"probable prime"</strong> &mdash; never "proven prime".</li>
+                </ul>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Base-3 Fermat PRP is <em>probabilistic</em>: base-3 pseudoprimes (composites n with 3<sup>n&minus;1</sup> &equiv; 1 mod n) exist in general, though no composite Mersenne number M<sub>p</sub> (p prime) is known to be a base-3 pseudoprime. Even so, GIMPS <em>always</em> runs an exact LL test on any PRP hit before announcing a discovery.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (e) Multiplication Under the Hood -->
+        <div class="lab-panel" id="panel-mul" role="tabpanel" aria-labelledby="tab-mul">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Multiplication Under the Hood &amp; Crandall's IBDWT</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Squaring a 136-million-bit integer is the true bottleneck of every LL and PRP step. Naive schoolbook multiplication would take ~10<sup>16</sup> operations per squaring! Modern GIMPS software uses Richard Crandall's <strong><button class="term-def" type="button" data-term="ibdwt">Irrational Base Discrete Weighted Transform (IBDWT)</button></strong>.
+              </p>
+              <div class="formula-box">
+                Schoolbook: O(n&sup2;) &rarr; Karatsuba: O(n<sup>1.585</sup>) &rarr; FFT: O(n log n) &rarr; IBDWT: cyclic FFT of length N with weights w<sub>j</sub> = 2<sup>&lceil;jp/N&rceil; &minus; jp/N</sup>
+              </div>
+              <div class="controls-row">
+                <label for="mul-p">Inspect exponent p:</label>
+                <input type="range" id="mul-p" min="1000" max="150000000" step="1000" value="136279841" style="flex:1;min-width:140px;">
+                <span class="num" id="mul-p-val">136,279,841</span>
+              </div>
+              <div id="mul-breakdown" class="info-box" style="margin-top:8px;"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Why IBDWT + Memory Bandwidth Matter <span class="prov prov-local">&#9881; computed locally</span></h4>
+              <div class="chart-box" id="mul-chart" aria-label="Asymptotic multiplication complexity comparison"></div>
+              <div class="info-box" style="margin-top:10px;font-size:13px;">
+                <strong>The Memory-Bandwidth Wall:</strong> For M<sub>136,279,841</sub>, an 8M-point double-precision FFT array is ~64 MB &mdash; far larger than CPU L1/L2 caches! Performance becomes limited by RAM/VRAM bandwidth rather than ALU FLOPs. High-bandwidth GPU memory (e.g., H100's 3.35 TB/s HBM3) is why Luke Durant's GPU fleet broke the 6-year drought in 2024.
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Floating-point FFTs accumulate round-off error. If the maximum rounding error in any limb approaches 0.5, the integer carry breaks silently &mdash; necessitating a larger FFT length N (more RAM &amp; time) and the Gerbicz error check.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (f) Gerbicz Error Detection -->
+        <div class="lab-panel" id="panel-gerbicz" role="tabpanel" aria-labelledby="tab-gerbicz">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">Gerbicz Error Check (2019)</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> Before 2019, a single cosmic-ray bit-flip or FFT round-off glitch during a 3-week LL run silently corrupted the final residue &mdash; turning discovery into a lottery and forcing GIMPS to run every exponent <em>twice</em>. Robert Gerbicz's 2019 check maintains a cheap auxiliary product <code>u(t)</code> every <code>B</code> squarings (typically B &approx; 2000) that verifies the entire block with &lt;0.1% overhead.
+              </p>
+              <div class="formula-box">d(t) = 3<sup>2<sup>tB</sup></sup> mod M<sub>p</sub>, &nbsp; u(t+1) = u(t)<sup>2<sup>B</sup></sup> &middot; d(t) mod M<sub>p</sub> &nbsp;|&nbsp; Check: u(t+1) &middot; d(t+1) &equiv; u(t)<sup>2<sup>B</sup></sup> &middot; d(t) &middot; d(t+1) (mod M<sub>p</sub>)</div>
+              <div class="controls-row">
+                <label for="gb-p">Demo p:</label>
+                <input type="number" id="gb-p" value="31" min="11" max="127" style="width:80px;">
+                <label for="gb-err">Inject 1-bit glitch at step k:</label>
+                <input type="number" id="gb-err" value="12" min="0" max="120" style="width:80px;">
+                <button class="btn btn-primary btn-sm" id="gb-run" type="button">Simulate With Glitch</button>
+                <button class="btn btn-sm" id="gb-clean" type="button">Simulate Clean Run</button>
+              </div>
+              <div id="gb-status" class="callout">Inject a 1-bit error at any iteration k to see Gerbicz catch and roll back to the last checkpoint, vs. an unguarded LL run that silently outputs garbage.</div>
+              <div class="log-box" id="gb-log"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Old Double-Check vs. Gerbicz + PRP Proof</h4>
+              <div class="info-box" style="font-size:13px;line-height:1.6;">
+                <p style="margin-top:0;"><strong>Old System (pre-2019):</strong> Run LL once (cost 1.0&times;). Years later, another volunteer runs LL again (cost 1.0&times;). If the 64-bit residues disagree, run a <em>third</em> time (3.0&times;). Total cost &ge; 2.0&times;.</p>
+                <p style="margin-bottom:0;"><strong>Modern System (2019+):</strong> Run PRP with Gerbicz check (cost ~1.001&times;). Any hardware glitch is caught within seconds and rolled back to the last checkpoint. Produce a compact PRP proof file verified independently in &lt;0.5% of the runtime. Total cost ~1.01&times;!</p>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> Gerbicz detects <em>transient</em> computation errors during the loop. It does not catch a bug in the initial exponent parsing or a deterministic software bug that corrupts both <code>d(t)</code> and <code>u(t)</code> identically &mdash; which is why independent PRP proof verification is still required.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (g) Certification -->
+        <div class="lab-panel" id="panel-cert" role="tabpanel" aria-labelledby="tab-cert">
+          <div class="lab-two-col">
+            <div>
+              <h3 style="margin-top:0;">PRP Proof Files &amp; Discovery Certification</h3>
+              <p style="font-size:13.5px;color:var(--text-muted);">
+                <strong>What it does &amp; why:</strong> A single volunteer reporting "residue = 1" could be a hardware glitch, a software bug, or a hoax. GIMPS uses Pietrzak-style verifiable delay proofs (implemented in Prime95 &amp; PRPLL): during the PRP run, the client saves <code>2<sup>s</sup></code> intermediate residues (e.g. 64&ndash;256 checkpoints) into a proof file. A verifier combines them with a Fiat&ndash;Shamir hash challenge and confirms the entire multi-week computation in minutes!
+              </p>
+              <div class="formula-box">Proof depth s: &nbsp; Verifier cost &approx; (p / 2<sup>s</sup>) squarings + s multiplications &nbsp; (&lt;1% of prover work!)</div>
+              <div class="controls-row">
+                <label for="cert-p">Exponent p:</label>
+                <input type="number" id="cert-p" value="136279841" min="1000" max="500000000" style="width:140px;">
+                <label for="cert-s">Proof power s:</label>
+                <input type="range" id="cert-s" min="5" max="10" value="8">
+                <span class="num" id="cert-s-val">s = 8 (256 checkpoints)</span>
+              </div>
+              <div id="cert-calc" class="info-box"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Why "Probable Prime" &ne; Announced Discovery</h4>
+              <div class="info-box" style="font-size:13px;line-height:1.6;">
+                <ol style="margin:0;padding-left:18px;">
+                  <li><strong>11 Oct 2024:</strong> NVIDIA A100 GPU in Dublin reports M<sub>136,279,841</sub> as a <strong>probable prime</strong> (PRP pass). Nothing is announced publicly yet.</li>
+                  <li><strong>12 Oct 2024:</strong> NVIDIA H100 GPU in San Antonio runs an independent <strong>Lucas&ndash;Lehmer</strong> test &rarr; s<sub>p&minus;2</sub> &equiv; 0 &rarr; <strong>proven prime</strong>!</li>
+                  <li><strong>12&ndash;21 Oct 2024:</strong> Additional independent verifications across different hardware and software (Prime95, PRPLL, GpuOwl) confirm the result.</li>
+                  <li><strong>21 Oct 2024:</strong> GIMPS publishes the official press release. <a class="prov prov-src" href="https://www.mersenne.org/primes/?press=M136279841" target="_blank" rel="noopener">&#8599; mersenne.org</a></li>
+                </ol>
+              </div>
+              <div class="fail-panel">
+                <strong>Where this fails:</strong> A PRP proof certifies that the <em>PRP calculation was performed honestly without error</em>. For composite results, that eliminates double-checking. For a <strong>probable prime</strong> hit, it still does not turn a probabilistic test into a deterministic proof &mdash; an exact Lucas&ndash;Lehmer test is always run to certify a new Mersenne prime.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COST & COMPLEXITY CALCULATOR -->
+    <section class="section" id="sec-calc" aria-labelledby="h-calc">
+      <div class="section-head">
+        <h2 id="h-calc"><span class="sec-num">05</span> Cost &amp; Complexity Calculator <span class="prov prov-local">&#9881; computed locally</span> <span class="prov prov-est">&#8776; model estimate</span></h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-calc" aria-expanded="true" aria-controls="body-calc">Collapse</button>
+      </div>
+      <div class="section-body" id="body-calc">
+        <div class="calc-grid">
+          <div class="info-box">
+            <h4 style="margin-top:0;">Parameters</h4>
+            <div class="controls-row">
+              <label for="calc-p">Exponent p:</label>
+              <input type="number" id="calc-p" value="136279841" min="3" max="5000000000" style="width:155px;">
+            </div>
+            <div class="controls-row">
+              <button class="btn btn-sm" type="button" data-calc-p="82589933">M<sub>82.5M</sub> (51st)</button>
+              <button class="btn btn-sm" type="button" data-calc-p="136279841">M<sub>136.2M</sub> (52nd)</button>
+              <button class="btn btn-sm" type="button" data-calc-p="332192809">100M digits ($150k EFF)</button>
+              <button class="btn btn-sm" type="button" data-calc-p="3321928095">1B digits ($250k EFF)</button>
+            </div>
+            <div class="controls-row" style="margin-top:10px;">
+              <label for="calc-gflops">Effective FFT Throughput (GFLOP/s):</label>
+              <input type="range" id="calc-gflops" min="10" max="5000" step="10" value="800" style="width:100%;">
+              <span class="num" id="calc-gflops-val">800 GFLOP/s (high-end GPU effective FFT)</span>
+            </div>
+            <div class="controls-row">
+              <label for="calc-watts">System Power (W):</label>
+              <input type="number" id="calc-watts" value="350" min="15" max="10000" style="width:95px;">
+              <label for="calc-rate">$/kWh:</label>
+              <input type="number" id="calc-rate" value="0.12" min="0.01" max="2" step="0.01" style="width:85px;">
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:0;">
+              Note: Effective sustained double-precision FFT throughput is strongly memory-bandwidth limited (typically 30&ndash;150 GFLOP/s on a modern desktop CPU, 400&ndash;2,500 GFLOP/s on an FP64-capable GPU). Values shown are transparent model estimates, not hardware benchmarks.
+            </p>
+          </div>
+          <div class="calc-metrics" id="calc-output" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: HISTORY TIMELINE -->
+    <section class="section" id="sec-history" aria-labelledby="h-history">
+      <div class="section-head">
+        <h2 id="h-history"><span class="sec-num">06</span> History Timeline (300 BCE &ndash; 2026)</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a class="prov prov-src" href="https://www.mersenne.org/primes/" target="_blank" rel="noopener">&#8599; mersenne.org/primes</a>
+          <button class="btn btn-sm" type="button" data-collapse="body-history" aria-expanded="true" aria-controls="body-history">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-history">
+        <div class="controls-row" role="group" aria-label="Filter timeline by era">
+          <button class="btn btn-sm active" type="button" data-era="ALL">All Milestones</button>
+          <button class="btn btn-sm" type="button" data-era="CLASSICAL">Classical (to 1951)</button>
+          <button class="btn btn-sm" type="button" data-era="COMPUTER">Early Computers (1952&ndash;1995)</button>
+          <button class="btn btn-sm" type="button" data-era="GIMPS">GIMPS Era (1996&ndash;2026)</button>
+          <button class="btn btn-sm" type="button" data-era="REFUTED">Refuted Claims Only</button>
+        </div>
+        <div class="timeline-track" id="timeline-track" tabindex="0" aria-label="Scrollable Mersenne prime history timeline"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: GLOSSARY + DERIVATIONS -->
+    <section class="section" id="sec-glossary" aria-labelledby="h-glossary">
+      <div class="section-head">
+        <h2 id="h-glossary"><span class="sec-num">07</span> Glossary &amp; Mathematical Derivations</h2>
+        <button class="btn btn-sm" type="button" data-collapse="body-glossary" aria-expanded="true" aria-controls="body-glossary">Collapse</button>
+      </div>
+      <div class="section-body" id="body-glossary">
+        <h3 style="margin-top:0;">Rigorous Derivations</h3>
+        <details class="deriv-card" open>
+          <summary>1. Why every prime factor q of M<sub>p</sub> (for prime p) satisfies q = 2kp + 1</summary>
+          <div style="margin-top:8px;font-size:13.5px;line-height:1.6;">
+            <p>Suppose p is prime and q is a prime dividing M<sub>p</sub> = 2<sup>p</sup> &minus; 1. Clearly q is odd (since M<sub>p</sub> is odd), so gcd(2, q) = 1. We have <code>2<sup>p</sup> &equiv; 1 (mod q)</code>.</p>
+            <p>Let d = ord<sub>q</sub>(2) be the smallest positive integer with 2<sup>d</sup> &equiv; 1 (mod q). Then d | p. Since p is prime and 2<sup>1</sup> &equiv; 2 &ne; 1 (mod q), we must have <strong>d = p</strong>.</p>
+            <p>By Fermat's Little Theorem, <code>2<sup>q&minus;1</sup> &equiv; 1 (mod q)</code>, so d = p divides q &minus; 1. Since q is odd, q &minus; 1 is even. For odd prime p, gcd(2, p) = 1, so 2p | (q &minus; 1). Therefore <strong>q = 2kp + 1</strong> for some positive integer k. (For p = 2, M<sub>2</sub> = 3 = 2&middot;0.5&middot;2 + 1 is the lone even-exponent prime.)</p>
+          </div>
+        </details>
+
+        <details class="deriv-card">
+          <summary>2. Why every prime factor q of M<sub>p</sub> (for odd prime p) satisfies q &equiv; &plusmn;1 (mod 8)</summary>
+          <div style="margin-top:8px;font-size:13.5px;line-height:1.6;">
+            <p>Since q | (2<sup>p</sup> &minus; 1) and p is odd, we can write p + 1 = 2m for an integer m = (p + 1)/2. Multiply <code>2<sup>p</sup> &equiv; 1 (mod q)</code> by 2:</p>
+            <div class="formula-box">2 &equiv; 2<sup>p+1</sup> = (2<sup>(p+1)/2</sup>)<sup>2</sup> (mod q)</div>
+            <p>Thus <strong>2 is a quadratic residue modulo q</strong>, meaning the Legendre symbol (2/q) = +1. By the Second Supplement to Quadratic Reciprocity, (2/q) = (&minus;1)<sup>(q<sup>2</sup>&minus;1)/8</sup> = +1 if and only if <strong>q &equiv; 1 or 7 (mod 8)</strong> (i.e. q &equiv; &plusmn;1 mod 8). This immediately eliminates half of all <code>2kp + 1</code> trial-factoring candidates!</p>
+          </div>
+        </details>
+
+        <details class="deriv-card">
+          <summary>3. Why Lucas&ndash;Lehmer requires p to be odd and prime</summary>
+          <div style="margin-top:8px;font-size:13.5px;line-height:1.6;">
+            <p><strong>Why p must be prime:</strong> If p = ab with a, b &gt; 1, then using the geometric series identity:</p>
+            <div class="formula-box">2<sup>ab</sup> &minus; 1 = (2<sup>a</sup> &minus; 1)(2<sup>a(b&minus;1)</sup> + 2<sup>a(b&minus;2)</sup> + &hellip; + 2<sup>a</sup> + 1)</div>
+            <p>Both factors exceed 1, so M<sub>ab</sub> is always composite. (Contrapositive: M<sub>p</sub> prime &rArr; p prime.)</p>
+            <p><strong>Why p must be odd for LL:</strong> The LL recurrence starts at s<sub>0</sub> = 4 = (2+&radic;3) + (2&minus;&radic;3) and requires M<sub>p</sub> &equiv; 7 (mod 8) and M<sub>p</sub> &equiv; 1 (mod 3) so that (2/M<sub>p</sub>) = +1 and (3/M<sub>p</sub>) = &minus;1. Those congruences hold for all odd p &ge; 3 (since 2<sup>odd</sup> &equiv; 2 mod 3 &rArr; 2<sup>odd</sup>&minus;1 &equiv; 1 mod 3, and 2<sup>p</sup> &ge; 8 &rArr; M<sub>p</sub> &equiv; 7 mod 8), whereas p = 2 gives M<sub>2</sub> = 3 where 3 | M<sub>2</sub> and s<sub>0</sub> = 4 &equiv; 1 &ne; 0 (mod 3).</p>
+          </div>
+        </details>
+
+        <h3 style="margin-top:18px;">Interactive Glossary <span style="font-size:12.5px;font-weight:400;color:var(--text-muted);">(also click any dotted term anywhere on the page)</span></h3>
+        <div class="controls-row">
+          <input type="text" id="glossary-search" placeholder="Search glossary terms..." aria-label="Search glossary terms" style="min-width:220px;">
+        </div>
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: QUIZ MODE -->
+    <section class="section" id="sec-quiz" aria-labelledby="h-quiz">
+      <div class="section-head">
+        <h2 id="h-quiz"><span class="sec-num">08</span> Quiz Mode &mdash; Test Your Number Theory</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="status-pill" id="quiz-score-pill">Score: 0 / 12</span>
+          <button class="btn btn-sm" id="quiz-reset" type="button">Reset Quiz</button>
+          <button class="btn btn-sm" type="button" data-collapse="body-quiz" aria-expanded="true" aria-controls="body-quiz">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-quiz">
+        <div id="quiz-container"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: SMALLEST DIVISORS -->
+    <section class="section" id="sec-smallest" aria-labelledby="h-smallest">
+      <div class="section-head">
+        <h2 id="h-smallest"><span class="sec-num">09</span><span>Smallest Divisors of 2<sup>p</sup> &minus; 1 for the First Primes p</span></h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="prov prov-local">&#9881; computed locally (24 Dec 2026)</span>
+          <button class="btn btn-sm" type="button" data-collapse="body-smallest" aria-expanded="true" aria-controls="body-smallest">Collapse</button>
+        </div>
+      </div>
+      <div class="section-body" id="body-smallest">
+        <p class="sd-caption">Computed 24 Dec 2026. The first 32 prime exponents, p = 2 to p = 131. The calculation stopped at p = 137, so the remaining 68 of the first 100 primes (up to p = 541) are not listed yet.</p>
+        <p class="sd-text">
+          For each prime p, the table gives the smallest divisor greater than 1 of M<sub>p</sub> = 2<sup>p</sup> &minus; 1. That divisor is always prime. When M<sub>p</sub> is itself prime, the smallest divisor is M<sub>p</sub>, and the row is marked prime. Every prime factor of M<sub>p</sub> has the form <code>q = 2kp + 1</code> with <code>q &equiv; &plusmn;1 (mod 8)</code>.
+        </p>
+        <div class="controls-row" role="group" aria-label="Filter smallest-divisor rows">
+          <label class="filter-toggle" for="smallest-composite-only">
+            <input type="checkbox" id="smallest-composite-only">
+            Strictly composite only
+          </label>
+          <span class="row-count" id="smallest-row-count" aria-live="polite">32 of 32 shown</span>
+        </div>
+        <div class="table-wrap">
+          <table id="smallest-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">p</th>
+                <th scope="col">Smallest divisor of 2<sup>p</sup> &minus; 1</th>
+                <th scope="col">2<sup>p</sup> &minus; 1</th>
+              </tr>
+            </thead>
+            <tbody id="smallest-tbody">
+            <tr><td class="num">1</td><td class="num">2</td><td class="sd-div">3</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">2</td><td class="num">3</td><td class="sd-div">7</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">3</td><td class="num">5</td><td class="sd-div">31</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">4</td><td class="num">7</td><td class="sd-div">127</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">5</td><td class="num">11</td><td class="sd-div">23</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">6</td><td class="num">13</td><td class="sd-div">8191</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">7</td><td class="num">17</td><td class="sd-div">131071</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">8</td><td class="num">19</td><td class="sd-div">524287</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">9</td><td class="num">23</td><td class="sd-div">47</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">10</td><td class="num">29</td><td class="sd-div">233</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">11</td><td class="num">31</td><td class="sd-div">2147483647</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">12</td><td class="num">37</td><td class="sd-div">223</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">13</td><td class="num">41</td><td class="sd-div">13367</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">14</td><td class="num">43</td><td class="sd-div">431</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">15</td><td class="num">47</td><td class="sd-div">2351</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">16</td><td class="num">53</td><td class="sd-div">6361</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">17</td><td class="num">59</td><td class="sd-div">179951</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">18</td><td class="num">61</td><td class="sd-div">2305843009213693951</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">19</td><td class="num">67</td><td class="sd-div">193707721</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">20</td><td class="num">71</td><td class="sd-div">228479</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">21</td><td class="num">73</td><td class="sd-div">439</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">22</td><td class="num">79</td><td class="sd-div">2687</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">23</td><td class="num">83</td><td class="sd-div">167</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">24</td><td class="num">89</td><td class="sd-div">618970019642690137449562111</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">25</td><td class="num">97</td><td class="sd-div">11447</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">26</td><td class="num">101</td><td class="sd-div">7432339208719</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">27</td><td class="num">103</td><td class="sd-div">2550183799</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">28</td><td class="num">107</td><td class="sd-div">162259276829213363391578010288127</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">29</td><td class="num">109</td><td class="sd-div">745988807</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">30</td><td class="num">113</td><td class="sd-div">3391</td><td><span class="badge b-muted">composite</span></td></tr>
+            <tr><td class="num">31</td><td class="num">127</td><td class="sd-div">170141183460469231731687303715884105727</td><td><span class="badge b-prime">prime</span></td></tr>
+            <tr><td class="num">32</td><td class="num">131</td><td class="sd-div">263</td><td><span class="badge b-muted">composite</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sd-text">
+          <strong>Why the remaining factors are hard:</strong> once trial factoring has ruled out small factors, the smallest factor of a composite M<sub>p</sub> can be very large. For p = 137 it is <span class="num">32032215596496435569</span>. Finding a factor is often easier than proving that no smaller one exists, and that check is what slowed the general-purpose factoring down.
+        </p>
+        <p class="sd-text"><strong>Tools and algorithms used:</strong></p>
+        <div class="table-wrap">
+          <table class="sd-tools" id="smallest-tools-table">
+            <thead>
+              <tr><th scope="col">Tool</th><th scope="col">What it did</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>GNU factor</td><td>The standard Linux factoring command. It completely factored 2<sup>p</sup> &minus; 1 for p from 2 to 131, and the smallest prime factor is the first factor it lists. It stalled on p = 137.</td></tr>
+              <tr><td>gmpy2 primality tests</td><td>A Python library for large-integer arithmetic, used to test whether each 2<sup>p</sup> &minus; 1 and each listed divisor is prime.</td></tr>
+              <tr><td>Trial division</td><td>Candidate divisors <code>q = 2kp + 1</code> with <code>q &equiv; &plusmn;1 (mod 8)</code>, tried in increasing order. The first one that divides M<sub>p</sub> is the smallest prime divisor. This independently confirmed entries 1 to 25.</td></tr>
+              <tr><td>SymPy factorint</td><td>A Python computer-algebra library whose factoring combines trial division, Pollard&rsquo;s rho, Pollard&rsquo;s P&minus;1 method and the elliptic curve method. In a separate test it completely factored the cases p = 101, 137, 149, 197, 227 and 293.</td></tr>
+              <tr><td>OEIS A016047</td><td>The published sequence &lsquo;Smallest prime factor of Mersenne numbers 2<sup>p</sup> &minus; 1, where p is prime&rsquo;, used as a cross-check. All 32 entries match it.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a class="sd-linkcard" href="https://oeis.org/A016047" target="_blank" rel="noopener">
+          <span><span class="sd-link-title">OEIS A016047: smallest prime factor of 2<sup>p</sup> &minus; 1, p prime</span><span class="sd-link-site">oeis.org</span></span>
+          <span class="sd-link-arrow" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div>
+      <strong>MERSENNE WATCH</strong> &mdash; TypeScript computational number theory dashboard.
+      Primary sources: <a href="https://www.mersenne.org/" target="_blank" rel="noopener">mersenne.org</a>,
+      <a href="https://www.mersenne.ca/" target="_blank" rel="noopener">mersenne.ca</a>,
+      <a href="https://www.eff.org/awards/coop" target="_blank" rel="noopener">eff.org</a>,
+      <a href="https://arxiv.org/list/math.NT/recent" target="_blank" rel="noopener">arXiv math.NT</a>.
+    </div>
+    <div>Cached snapshot verified 22 Dec 2026 &bull; All local math computed via BigInt &amp; Web Workers.</div>
+  </footer>
+
+  <!-- Inline term definition popover -->
+  <div id="term-popover" class="term-popover" role="dialog" aria-label="Glossary definition">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+      <strong id="tp-title"></strong>
+      <button class="btn btn-sm" id="tp-close" type="button" aria-label="Close definition" style="padding:1px 6px;">&times;</button>
+    </div>
+    <div id="tp-body" style="color:var(--text-muted);line-height:1.45;"></div>
+  </div>
+</body>
+
+  <script type="module" src="/src/main.ts"></script>
+</html>

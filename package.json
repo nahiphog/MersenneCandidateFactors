@@ -1,0 +1,17 @@
+{
+  "name": "mersenne-candidate-factors",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MERSENNE WATCH — TypeScript dashboard for Mersenne candidate factors, hosted on GitHub Pages.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}
